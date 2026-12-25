@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الجبر الخطي (02-24-00101) | FCDS جامعة الإسكندرية</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            math: ['KaTeX_Main', 'Times New Roman', 'serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Cairo + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <!-- KaTeX JS & Auto-Render -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Crisp LTR Math & Scrollable Matrices */
+    .math-ltr, .katex, .katex-display {
+      direction: ltr !important;
+      unicode-bidi: isolate;
+      text-align: center;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.5rem 0.25rem;
+      margin: 0.6rem 0;
+    }
+    .math-inline {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      padding: 0 2px;
+      font-family: 'Inter', 'Times New Roman', serif;
+    }
+    .math-block {
+      direction: ltr;
+      overflow-x: auto;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      margin: 0.75rem 0;
+      text-align: center;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.6); }
+
+    /* Card Transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ================= STICKY TOP STATS BAR ================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
+            LA
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight">الجبر الخطي | Linear Algebra</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">02-24-00101 • FCDS جامعة الإسكندرية</p>
+          </div>
+        </div>
+
+        <!-- Live Stats Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold">
+          <div class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center gap-1.5" title="إجمالي الأسئلة المحلولة">
+            <span class="text-slate-500 dark:text-slate-400">المحلول:</span>
+            <span id="stat-solved" class="text-indigo-600 dark:text-indigo-400">0/0</span>
+            <span id="stat-pct" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">0%</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+            <span>✅</span><span id="stat-correct">0</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 flex items-center gap-1">
+            <span>❌</span><span id="stat-wrong">0</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 hidden sm:flex items-center gap-1">
+            <span>الدقة:</span><span id="stat-acc">0%</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 flex items-center gap-1">
+            <span>⭐</span><span id="stat-flagged">0</span>
+          </div>
+          <!-- Theme Toggle -->
+          <button id="btn-theme" type="button" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" title="تبديل الوضع الليلي/النهاري">
+            <span id="theme-icon">☀️</span>
+          </button>
+          <!-- Reset Progress -->
+          <button id="btn-reset-open" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/40 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 transition text-xs font-bold" title="إعادة ضبط التقدم">
+            ↺ تصفير
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+        <div id="stat-bar" class="h-full bg-gradient-to-l from-indigo-500 via-violet-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 mt-2.5 overflow-x-auto pb-1 no-scrollbar" aria-label="التنقل الرئيسي">
+        <button data-tab="dashboard" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
+          🏠 لوحة التحكم
+        </button>
+        <button data-tab="chapters" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          📚 شرح الشباتر (1–7)
+        </button>
+        <button data-tab="bank" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          🗂️ بنك الأسئلة الشامل
+        </button>
+        <button data-tab="exams" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          🎯 الامتحانات المتوقعة (3)
+        </button>
+        <button data-tab="mistakes" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          ⭐ غلطاتي والمميزة
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <!-- Tab: Dashboard -->
+    <section id="tab-dashboard" class="tab-panel fade-in space-y-6"></section>
+
+    <!-- Tab: Chapters -->
+    <section id="tab-chapters" class="tab-panel fade-in hidden space-y-6"></section>
+
+    <!-- Tab: Question Bank -->
+    <section id="tab-bank" class="tab-panel fade-in hidden space-y-5"></section>
+
+    <!-- Tab: Predicted Exams -->
+    <section id="tab-exams" class="tab-panel fade-in hidden space-y-5"></section>
+
+    <!-- Tab: Mistakes & Flagged -->
+    <section id="tab-mistakes" class="tab-panel fade-in hidden space-y-5"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>منصة مراجعة الجبر الخطي التفاعلية — <strong>Linear Algebra (02-24-00101)</strong> — كلية الحاسبات وعلوم البيانات، جامعة الإسكندرية (FCDS)</p>
+    <p class="mt-1 opacity-80">كل التقدم، الملاحظات، والأسئلة المميزة بتتحفظ تلقائي في المتصفح (localStorage) • التركيز على Ch 1 إلى Ch 7 فقط.</p>
+  </footer>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">⚠️</div>
+        <div>
+          <h3 class="font-bold text-lg">متأكد إنك عايز تصفّر التقدم؟</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">هيمسح كل الإجابات، النجوم، والمسودات المحفوظة.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold">إلغاء</button>
+        <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">أيوه، صفّر كل حاجة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ================= APPLICATION DATA & LOGIC ================= -->
+  <script>
+    /* ================================================================
+       1. SAFE MATH RENDERER & HELPERS
+       ================================================================ */
+    function renderMath(el) {
+      if (!el) return;
+      try {
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false,
+            strict: false
+          });
+        }
+      } catch (e) {
+        console.warn('KaTeX render warning:', e);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-indigo-600',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warn: 'bg-amber-500 text-slate-950'
+      };
+      div.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold fade-in flex items-center gap-2`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => { div.remove(); }, 2800);
+    }
+
+    /* ================================================================
+       2. STATE & LOCALSTORAGE
+       ================================================================ */
+    const STORAGE_KEY = 'fcds_la_hub_v1';
+    let state = {
+      progress: {}, // { [qId]: { status: 'correct'|'wrong', chosen?: number } }
+      flags: {},    // { [qId]: true }
+      notes: {},    // { [qId]: string }
+      theme: 'dark',
+      explanationMode: 'detailed', // 'detailed' | 'brief'
+      activeTab: 'dashboard',
+      activeChapter: 1,
+      activeExam: 'exam1',
+      bankFilters: {
+        search: '',
+        source: 'all',
+        chapter: 'all',
+        type: 'all',
+        diff: 'all',
+        status: 'all'
+      },
+      expandAllSolutions: false,
+      shuffledOrder: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.progress = parsed.progress || {};
+          state.flags = parsed.flags || {};
+          state.notes = parsed.notes || {};
+          state.theme = parsed.theme || 'dark';
+          state.explanationMode = parsed.explanationMode === 'brief' ? 'brief' : 'detailed';
+        }
+      } catch (e) {
+        console.warn('Could not load state:', e);
+      }
+      applyTheme(state.theme);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          progress: state.progress,
+          flags: state.flags,
+          notes: state.notes,
+          theme: state.theme,
+          explanationMode: state.explanationMode
+        }));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        if (icon) icon.textContent = '☀️';
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.textContent = '🌙';
+      }
+    }
+
+    /* ================================================================
+       3. CHAPTERS 1–7 CONTENT (EXPLANATION, TRAP, EXAMPLES, CHEATSHEET)
+       ================================================================ */
+    const CHAPTERS = [
+      {
+        id: 1,
+        code: 'Ch 1',
+        title: 'Matrices – Some Special Types',
+        arTitle: 'المصفوفات وأنواعها الخاصة',
+        color: 'indigo',
+        explanation: String.raw`
+          <p class="mb-3">المصفوفة (<span class="math-inline">Matrix</span>) هي ترتيب مستطيل من الأرقام في صفوف (<span class="math-inline">rows</span>) وأعمدة (<span class="math-inline">columns</span>). بنكتب مقاسها أو رتبتها (Order) بالصيغة $m \times n$ حيث $m$ عدد الصفوف و $n$ عدد الأعمدة.</p>
+          <p class="mb-3">العنصر $a_{ij}$ موجود في الصف $i$ والعمود $j$. لما تكون المصفوفة مربعة ($m=n$)، العناصر اللي فيها $i=j$ ($a_{11}, a_{22}, \dots, a_{nn}$) بتكوّن <strong>القطر الرئيسي (Main Diagonal)</strong>.</p>
+          <div class="overflow-x-auto my-4">
+            <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">النوع</th>
+                  <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">الشرط الرياضي</th>
+                  <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">مثال سريع</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Zero Matrix ($0$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">$a_{ij}=0\;\forall i,j$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}0&0\\0&0\end{pmatrix}$</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Diagonal ($\operatorname{diag}(d_1,\dots,d_n)$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">مربعة، $a_{ij}=0\;\forall i\neq j$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}3&0\\0&-1\end{pmatrix}$</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Scalar Matrix</td><td class="p-2 border border-slate-200 dark:border-slate-700">قطرية وكل عناصر القطر متساوية ($k$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}5&0\\0&5\end{pmatrix}$</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Identity ($I_n$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">Scalar بـ $k=1$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}1&0\\0&1\end{pmatrix}$</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Upper Triangular</td><td class="p-2 border border-slate-200 dark:border-slate-700">$a_{ij}=0\;\forall i>j$ (تحت القطر أصفار)</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}2&4\\0&7\end{pmatrix}$</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Lower Triangular</td><td class="p-2 border border-slate-200 dark:border-slate-700">$a_{ij}=0\;\forall i<j$ (فوق القطر أصفار)</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}2&0\\5&7\end{pmatrix}$</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Singular / Non-singular</td><td class="p-2 border border-slate-200 dark:border-slate-700">Singular إذا $|A|=0$؛ Non-singular إذا $|A|\neq 0$</td><td class="p-2 border border-slate-200 dark:border-slate-700">للمربعة فقط!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        trap: String.raw`<strong>فخ امتحان مهم!</strong> الـ Scalar هي حالة خاصة من Diagonal، والـ Identity ($I_n$) هي حالة خاصة من Scalar! وكمان تعريف Singular / Non-singular بيتطبق على <strong>المصفوفات المربعة فقط</strong>.`,
+        examples: [
+          {
+            title: 'مثال محلول: بناء مصفوفة بقاعدة piecewise',
+            body: String.raw`
+              <p class="mb-2">كوّن المصفوفة $A=[a_{ij}]$ من الرتبة $3\times 4$ حيث: $a_{ij}=2i-3j+4$ لو $i=j$، و $a_{ij}=i+j-2$ لو $i\neq j$.</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$a_{11}=2(1)-3(1)+4=3,\quad a_{22}=2(2)-3(2)+4=2,\quad a_{33}=2(3)-3(3)+4=1$$
+                $$A = \begin{pmatrix} 3 & 1 & 2 & 3 \\ 1 & 2 & 3 & 4 \\ 2 & 3 & 1 & 5 \end{pmatrix}$$
+              </div>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. يعني إيه مصفوفة (Matrix) ومقاسها (Order)؟</h4>
+              <p class="mb-2">المصفوفة هي جدول مستطيل من الأرقام مرتب في <strong>صفوف (Rows)</strong> أفقية و<strong>أعمدة (Columns)</strong> رأسية. بنوصف مقاسها (Order) دايماً بالصيغة:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$m \times n \quad (\text{عدد الصفوف} \times \text{عدد الأعمدة})$$</div>
+              <p class="mb-2">وبالتالي إجمالي عدد العناصر جوه المصفوفة هو حاصل الضرب $m\cdot n$.</p>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>قاعدة الأعداد الأولية (مشهورة في الاختياري):</strong> لو قالك مصفوفة فيها عدد عناصر <strong>أولي</strong> $p$ (زي $5, 7, 13, 17$)، يبقى مالهاش غير مقاسين اتنين بس: $1 \times p$ و $p \times 1$.</li>
+                <li>أما لو العدد غير أولي (زي $12$) فبنكتب كل أزواج عوامل العدد: $1\times 12, 12\times 1, 2\times 6, 6\times 2, 3\times 4, 4\times 3$ (6 مقاسات مختلفة).</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. إزاي تقرأ العنصر $a_{ij}$ والأقطار؟</h4>
+              <p class="mb-2">أي عنصر جوه المصفوفة $A$ بنرمز ليه بـ $a_{ij}$ حيث:</p>
+              <ul class="list-disc pr-5 space-y-1 text-sm mb-2">
+                <li>الرقم الأول $i$ = <strong>رقم الصف</strong> (من فوق لتحت).</li>
+                <li>الرقم التاني $j$ = <strong>رقم العمود</strong> (من الشمال لليمين).</li>
+                <li><strong>خد بالك:</strong> $a_{23}$ (صف 2، عمود 3) مختلفة تماماً عن $a_{32}$ (صف 3، عمود 2)!</li>
+              </ul>
+              <p class="text-sm">في <strong>المصفوفة المربعة ($m=n$)</strong> بس، عندنا قطرين مهمين:</p>
+              <ul class="list-disc pr-5 space-y-1 text-sm mt-1">
+                <li><strong>القطر الرئيسي (Main Diagonal):</strong> العناصر اللي فيها $i = j$، يعني $a_{11}, a_{22}, \dots, a_{nn}$ (من فوق شمال لتحت يمين).</li>
+                <li><strong>القطر الثانوي (Anti-diagonal):</strong> العناصر اللي فيها $i + j = n + 1$ (من فوق يمين لتحت شمال).</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. شرط تساوي مصفوفتين (Equality of Matrices)</h4>
+              <p class="text-sm">بنقول إن $A = B$ لو وفقط لو تحقق شرطين مع بعض: (1) يكونوا <strong>بنفس المقاس بالظبط</strong>، (2) كل عنصر في $A$ يساوي العنصر المناظر ليه في $B$ ($a_{ij} = b_{ij}\;\forall i,j$).</p>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">4. جدول شامل لكل الأنواع الخاصة للمصفوفات</h4>
+              <div class="overflow-x-auto my-2">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr>
+                      <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">النوع</th>
+                      <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">الشرط الرياضي</th>
+                      <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">مثال</th>
+                      <th class="p-2.5 text-right border border-slate-200 dark:border-slate-700">ملاحظة مهمة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Row Matrix</td><td class="p-2 border border-slate-200 dark:border-slate-700">مقاس $1\times n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}2&5&-1\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">صف واحد فقط</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Column Matrix</td><td class="p-2 border border-slate-200 dark:border-slate-700">مقاس $m\times 1$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}2\\5\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">عمود واحد فقط</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Square / Rectangular</td><td class="p-2 border border-slate-200 dark:border-slate-700">Square: $m=n$ | Rect: $m\neq n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$2\times 2$ vs $2\times 3$</td><td class="p-2 border border-slate-200 dark:border-slate-700">معظم النظريات للمربعة</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Zero / Null ($0$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">$a_{ij}=0\;\forall i,j$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}0&0\\0&0\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">مش لازم تكون مربعة</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Diagonal</td><td class="p-2 border border-slate-200 dark:border-slate-700">مربعة و $a_{ij}=0\;\forall i\neq j$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}3&0\\0&0\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">مسموح وجود أصفار على القطر!</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Scalar ($kI_n$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">قطرية وكل القطر $=k$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}5&0\\0&5\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">حالة خاصة من Diagonal</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Identity ($I_n$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">Scalar بـ $k=1$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}1&0\\0&1\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">المحايد الضربي</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Upper Triangular</td><td class="p-2 border border-slate-200 dark:border-slate-700">$a_{ij}=0\;\forall i>j$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}2&4\\0&7\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">تحت القطر كله أصفار</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Lower Triangular</td><td class="p-2 border border-slate-200 dark:border-slate-700">$a_{ij}=0\;\forall i<j$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}2&0\\5&7\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">فوق القطر كله أصفار</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Symmetric / Skew</td><td class="p-2 border border-slate-200 dark:border-slate-700">$A^T=A$ / $A^T=-A$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}0&2\\-2&0\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">تمهيد لـ Ch 2</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Singular / Non-singular</td><td class="p-2 border border-slate-200 dark:border-slate-700">$|A|=0$ / $|A|\neq 0$</td><td class="p-2 border border-slate-200 dark:border-slate-700">للمربعة فقط</td><td class="p-2 border border-slate-200 dark:border-slate-700">تحدد وجود المعكوس</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Idempotent</td><td class="p-2 border border-slate-200 dark:border-slate-700">$A^2 = A$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{diag}(1,0)$</td><td class="p-2 border border-slate-200 dark:border-slate-700">تظهر في الامتحانات</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Involutory</td><td class="p-2 border border-slate-200 dark:border-slate-700">$A^2 = I$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}1&0\\0&-1\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">معكوسها نفسها</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Nilpotent</td><td class="p-2 border border-slate-200 dark:border-slate-700">$A^k = 0$ لعدد $k\ge 1$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\begin{pmatrix}0&1\\0&0\end{pmatrix}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">مربعها صفر</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700 font-bold">Orthogonal</td><td class="p-2 border border-slate-200 dark:border-slate-700">$A^TA = I$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$I_n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$A^{-1}=A^T$ و $|A|=\pm 1$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 p-4">
+              <div class="font-extrabold text-sm text-indigo-800 dark:text-indigo-300 mb-1">🔗 مخطط التسلسل الهرمي (Hierarchy)</div>
+              <div class="math-block bg-white/70 dark:bg-slate-900/70">$$\text{Identity} \subset \text{Scalar} \subset \text{Diagonal} \subset \text{Triangular} \subset \text{Square}$$</div>
+              <p class="text-xs sm:text-sm">يعني مصفوفة الوحدة $I_n$ هي في نفس الوقت: <strong>Upper Triangular</strong>، و<strong>Lower Triangular</strong>، و<strong>Diagonal</strong>، و<strong>Scalar</strong>، و<strong>Symmetric</strong>، و<strong>Square</strong>!</p>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 1:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>الـ Scalar vs Diagonal:</strong> كل Scalar هي Diagonal (صح)، لكن العكس غلط لأن القطر في الـ Diagonal مش لازم يكون متساوي.</li>
+            <li><strong>هل الـ Diagonal لازم قطرها مفيهوش أصفار؟</strong> لأ طبعاً! $\operatorname{diag}(3,0)$ مصفوفة Diagonal عادي جداً (وكمان Singular لأن محددها $=0$).</li>
+            <li><strong>عكس $i$ و $j$:</strong> في Upper Triangular الأصفار تحت القطر ($i>j$)، وفي Lower الأصفار فوق القطر ($i<j$) — متعكسهمش!</li>
+            <li><strong>Singular للمربعة فقط:</strong> مينفعش تسأل إذا كانت مصفوفة مستطيلة $2\times 3$ Singular ولا لأ، لأن ملهاش محدد أصلاً.</li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1 (من الصفر): بناء المصفوفة $A=[a_{ij}]_{3\times 4}$ بالكامل',
+            body: String.raw`
+              <p class="mb-2">كوّن $A=[a_{ij}]$ مقاس $3\times 4$ حيث: $a_{ij}=2i-3j+4$ لو $i=j$، و $a_{ij}=i+j-2$ لو $i\neq j$.</p>
+              <div class="space-y-1 text-xs sm:text-sm bg-slate-100 dark:bg-slate-900/60 p-3 rounded-xl">
+                <p><strong>الصف الأول ($i=1$):</strong> $a_{11}=2(1)-3(1)+4=3$ | $a_{12}=1+2-2=1$ | $a_{13}=1+3-2=2$ | $a_{14}=1+4-2=3$</p>
+                <p><strong>الصف التاني ($i=2$):</strong> $a_{21}=2+1-2=1$ | $a_{22}=2(2)-3(2)+4=2$ | $a_{23}=2+3-2=3$ | $a_{24}=2+4-2=4$</p>
+                <p><strong>الصف التالت ($i=3$):</strong> $a_{31}=3+1-2=2$ | $a_{32}=3+2-2=3$ | $a_{33}=2(3)-3(3)+4=1$ | $a_{34}=3+4-2=5$</p>
+              </div>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$A = \begin{pmatrix} 3 & 1 & 2 & 3 \\ 1 & 2 & 3 & 4 \\ 2 & 3 & 1 & 5 \end{pmatrix}$$</div>
+            `
+          },
+          {
+            title: 'مثال 2: عدد المقاسات الممكنة (12 عنصر مقابل 13 عنصر)',
+            body: String.raw`
+              <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+                <li><strong>12 عنصر (عدد مركب):</strong> المقاسات الممكنة هي $1\times 12, 12\times 1, 2\times 6, 6\times 2, 3\times 4, 4\times 3$ (6 مقاسات).</li>
+                <li><strong>13 عنصر (عدد أولي):</strong> المقاسات الممكنة فقط $1\times 13$ و $13\times 1$ (مقاسين اتنين بس!).</li>
+              </ul>
+            `
+          },
+          {
+            title: 'مثال 3: تمرين تصنيف سريع',
+            body: String.raw`
+              <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+                <li>$M_1=\begin{pmatrix}5&0\\0&5\end{pmatrix}$: مربعة، Diagonal، Scalar ($k=5$)، Upper &amp; Lower Triangular، Symmetric، و Non-singular ($|M_1|=25\neq 0$).</li>
+                <li>$M_2=\begin{pmatrix}3&0\\0&0\end{pmatrix}$: مربعة، Diagonal (رغم وجود صفر على القطر!)، ليست Scalar، Triangular، و Singular ($|M_2|=0$).</li>
+                <li>$M_3=\begin{pmatrix}1&0&4\\0&2&5\end{pmatrix}$: مستطيلة $2\times 3$ (Rectangular) — وبالتالي لا نقول عليها Diagonal ولا Singular.</li>
+              </ul>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>عدد عناصر مصفوفة $m\times n$ هو $mn$.</li>
+            <li>المصفوفات الممكنة لعدد عناصر أولي $p$ هي فقط $1\times p$ و $p\times 1$.</li>
+            <li>Upper Triangular: $a_{ij}=0$ عندما $i>j$ | Lower Triangular: $a_{ij}=0$ عندما $i<j$.</li>
+            <li>المصفوفة Singular $\iff |A|=0$ (مربعة فقط).</li>
+          </ul>
+        `
+      },
+      {
+        id: 2,
+        code: 'Ch 2',
+        title: 'Algebra of Matrices',
+        arTitle: 'جبر المصفوفات',
+        color: 'violet',
+        explanation: String.raw`
+          <p class="mb-2">الجمع والطرح بيتطلبوا إن المصفوفتين يكونوا <strong>بنفس المقاس بالظبط</strong>. أما الضرب $AB$ بيتطلب إن <strong>عدد أعمدة $A$ = عدد صفوف $B$</strong>:</p>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$A_{m\times p} \cdot B_{p\times n} = C_{m\times n}$$</div>
+          <p class="mb-2">عموماً ضرب المصفوفات <strong>غير إبدالي</strong> ($AB \neq BA$). والقوى: $A^0 = I$, $I^n = I$.</p>
+          <ul class="list-disc pr-5 space-y-1.5 text-sm my-3">
+            <li><strong>Trace:</strong> $\operatorname{tr}(A)=\sum a_{kk}$ (مجموع القطر الرئيسي). خصائصه: $\operatorname{tr}(A\pm B)=\operatorname{tr}(A)\pm \operatorname{tr}(B)$، $\operatorname{tr}(kA)=k\operatorname{tr}(A)$، $\operatorname{tr}(A^T)=\operatorname{tr}(A)$، $\operatorname{tr}(I_n)=n$، و $\operatorname{tr}(AB)=\operatorname{tr}(BA)$.</li>
+            <li><strong>Transpose ($A^T$):</strong> تبديل الصفوف بأعمدة. $(A^T)^T=A$، $|A^T|=|A|$، و <strong>$(AB)^T=B^TA^T$</strong>.</li>
+            <li><strong>Symmetric:</strong> $A^T=A$. <strong>Skew-symmetric:</strong> $A^T=-A$ (القطر الرئيسي <strong>لازم</strong> يكون أصفار!).</li>
+            <li><strong>التحليل (Decomposition):</strong> أي مصفوفة مربعة $A$ بتتكتب كمجموع Symmetric + Skew-symmetric:
+              $$A = P + Q,\quad P=\frac{1}{2}(A+A^T),\quad Q=\frac{1}{2}(A-A^T)$$
+            </li>
+          </ul>
+        `,
+        trap: String.raw`<strong>فخ امتحان مهم!</strong> لما تفك المدور على حاصل ضرب اعكس الترتيب: $(AB)^T = B^TA^T$ مش $A^TB^T$! وكمان مفيش حاجة اسمها قسمة مصفوفات ($A/B$).`,
+        examples: [
+          {
+            title: 'مثال محلول: تحليل مصفوفة إلى Symmetric + Skew-symmetric',
+            body: String.raw`
+              <p class="mb-2">حلل $A=\begin{pmatrix}2&3&-1\\-1&4&1\\5&0&0\end{pmatrix}$ إلى $P+Q$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$A^T=\begin{pmatrix}2&-1&5\\3&4&0\\-1&1&0\end{pmatrix}$$
+                $$P=\frac{1}{2}(A+A^T)=\begin{pmatrix}2&1&2\\1&4&0.5\\2&0.5&0\end{pmatrix},\quad Q=\frac{1}{2}(A-A^T)=\begin{pmatrix}0&2&-3\\-2&0&0.5\\3&-0.5&0\end{pmatrix}$$
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400">لاحظ: $P$ متماثلة ($P^T=P$) و $Q$ قطرها كله أصفار ($Q^T=-Q$) ومجموعهم $A$.</p>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. الجمع والطرح والضرب في عدد قياسي</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>الجمع والطرح:</strong> لازم المصفوفتين يكونوا <strong>بنفس المقاس بالظبط</strong>، وبنجمع/نطرح كل عنصر مع نظيره. (الجمع إبدالي: $A+B=B+A$).</li>
+                <li><strong>الضرب في عدد قياسي $k$:</strong> العدد $k$ بيضرب <strong>كل عناصر المصفوفة</strong> بلا استثناء: $(kA)_{ij} = k\cdot a_{ij}$.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. ضرب المصفوفات (Matrix Multiplication)</h4>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$A_{m\times p} \cdot B_{p\times n} = C_{m\times n}$$</div>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>شرط الضرب:</strong> الأبعاد الداخلية لازم تتساوى (أعمدة $A$ = صفوف $B$). ومقاس الناتج هو الأبعاد الخارجية ($m\times n$).</li>
+                <li><strong>الطريقة (صف × عمود):</strong> العنصر $c_{ij}$ هو حاصل ضرب عناصر الصف $i$ من $A$ في العناصر المناظرة من العمود $j$ من $B$ ثم جمع النواتج.</li>
+                <li><strong>تحذيرات جوهرية:</strong> الضرب عموماً <strong>غير إبدالي</strong> ($AB\neq BA$)، ومفيش قانون شطب (Cancellation Law)، وممكن $AB=0$ رغم إن $A\neq 0$ و $B\neq 0$! كمان <strong>مفيش قسمة مصفوفات</strong> ($A/B$).</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. قوى المصفوفات (Powers of Matrices)</h4>
+              <p class="text-sm">للمصفوفة المربعة: $A^0=I$، $A^1=A$، $A^2=A\cdot A$ (مش تربيع كل عنصر!). ولو لقيت $A^2=I$ في مسألة أس كبير زي $A^{2019}$، فكّها لـ $(A^2)^{1009}\cdot A = I\cdot A = A$!</p>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">4. أثر المصفوفة (Trace) — للمربعة فقط</h4>
+              <p class="text-sm mb-2">$\operatorname{tr}(A) = \sum_{k=1}^{n} a_{kk}$ (مجموع عناصر القطر الرئيسي). أهم خصائصه:</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr><th class="p-2 text-right border border-slate-200 dark:border-slate-700">الخاصية</th><th class="p-2 text-right border border-slate-200 dark:border-slate-700">القاعدة</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">الخطية</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{tr}(A\pm B)=\operatorname{tr}(A)\pm \operatorname{tr}(B)$ و $\operatorname{tr}(kA)=k\operatorname{tr}(A)$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">المدور والوحدة</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{tr}(A^T)=\operatorname{tr}(A)$ و $\operatorname{tr}(I_n)=n$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">الإبدال جوه الـ Trace</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{tr}(AB)=\operatorname{tr}(BA)$ (حتى لو $AB\neq BA$!)</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">مجموع المربعات</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{tr}(A^TA) = \sum a_{ij}^2 \ge 0$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">5. المدور (Transpose $A^T$) وSymmetric / Skew-symmetric</h4>
+              <p class="text-sm mb-2">المدور بيحوّل الصفوف لأعمدة (فمقاس $m\times n$ بيتحول لـ $n\times m$). أهم خصائصه: $(A^T)^T=A$، $(A\pm B)^T=A^T\pm B^T$، $(kA)^T=kA^T$، و<strong>$(AB)^T=B^TA^T$</strong> و<strong>$(ABC)^T=C^TB^TA^T$</strong>.</p>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>Symmetric ($A^T=A$):</strong> يعني $a_{ij}=a_{ji}$ (المصفوفة مراية حوالين القطر الرئيسي).</li>
+                <li><strong>Skew-symmetric ($A^T=-A$):</strong> يعني $a_{ij}=-a_{ji}$. <strong>الإثبات السريع إن القطر أصفار:</strong> عند $i=j$ بيكون $a_{ii}=-a_{ii} \implies 2a_{ii}=0 \implies a_{ii}=0$!</li>
+                <li><strong>تركيبات ذهبية:</strong> دايماً $A+A^T$ و $AA^T$ و $A^TA$ <strong>Symmetric</strong>، و $A-A^T$ <strong>Skew-symmetric</strong>. ولو $A,B$ Symmetric يبقى $AB+BA$ Symmetric و $AB-BA$ Skew-symmetric.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">6. نظرية التحليل (Decomposition)</h4>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$A = P + Q,\quad P=\frac{1}{2}(A+A^T)\;(\text{Symmetric}),\quad Q=\frac{1}{2}(A-A^T)\;(\text{Skew})$$</div>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 2:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>عكس الترتيب في المدور:</strong> $(AB)^T = B^TA^T$ مش $A^TB^T$!</li>
+            <li><strong>فك التربيع:</strong> $(A+B)^2 = A^2 + AB + BA + B^2$، وممنوع تكتبها $A^2+2AB+B^2$ إلا لو قالك $AB=BA$.</li>
+            <li><strong>$A^2$ مش تربيع العناصر:</strong> لازم تضرب المصفوفة في نفسها صف × عمود.</li>
+            <li><strong>مفيش قسمة مصفوفات:</strong> و $AB=0$ مش معناها إن $A=0$ أو $B=0$.</li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1 (من الصفر): ضرب مصفوفة $2\times 3$ في $3\times 2$ وحساب $\operatorname{tr}(AB)$',
+            body: String.raw`
+              <p class="mb-2">اضرب $A=\begin{pmatrix}1&2&3\\0&-1&4\end{pmatrix}$ في $B=\begin{pmatrix}2&0\\-1&5\\3&1\end{pmatrix}$:</p>
+              <div class="space-y-1 text-xs sm:text-sm bg-slate-100 dark:bg-slate-900/60 p-3 rounded-xl">
+                <p>$c_{11} = (1)(2)+(2)(-1)+(3)(3) = 2-2+9 = 9$</p>
+                <p>$c_{12} = (1)(0)+(2)(5)+(3)(1) = 0+10+3 = 13$</p>
+                <p>$c_{21} = (0)(2)+(-1)(-1)+(4)(3) = 0+1+12 = 13$</p>
+                <p>$c_{22} = (0)(0)+(-1)(5)+(4)(1) = 0-5+4 = -1$</p>
+              </div>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$AB=\begin{pmatrix}9&13\\13&-1\end{pmatrix} \implies \operatorname{tr}(AB)=9+(-1)=8$$</div>
+            `
+          },
+          {
+            title: 'مثال 2: تحليل مصفوفة إلى Symmetric + Skew-symmetric بالكامل',
+            body: String.raw`
+              <p class="mb-2">حلل $A=\begin{pmatrix}2&3&-1\\-1&4&1\\5&0&0\end{pmatrix}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$A^T=\begin{pmatrix}2&-1&5\\3&4&0\\-1&1&0\end{pmatrix}$$
+                $$P=\frac{1}{2}(A+A^T)=\begin{pmatrix}2&1&2\\1&4&0.5\\2&0.5&0\end{pmatrix},\quad Q=\frac{1}{2}(A-A^T)=\begin{pmatrix}0&2&-3\\-2&0&0.5\\3&-0.5&0\end{pmatrix}$$
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400">تحقق: $P^T=P$، قطر $Q$ كله أصفار و $Q^T=-Q$، ومجموع $P+Q=A$ بالظبط!</p>
+            `
+          },
+          {
+            title: 'مثال 3: أسس كبيرة باستخدام $A^2=I$',
+            body: String.raw`
+              <p class="mb-2">لو $A=\begin{pmatrix}1&0\\2&-1\end{pmatrix}$ احسب $A^{2015}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$A^2=\begin{pmatrix}1&0\\2&-1\end{pmatrix}\begin{pmatrix}1&0\\2&-1\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I$$
+              $$A^{2015}=(A^2)^{1007}\cdot A = I^{1007}\cdot A = A$$</div>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>$(AB)^T = B^TA^T$ و $(ABC)^T = C^TB^TA^T$.</li>
+            <li>$\operatorname{tr}(AB) = \operatorname{tr}(BA)$ (لو الضربين معرفين ومربعين).</li>
+            <li>لو $A, B$ Symmetric فإن $AB+BA$ Symmetric و $AB-BA$ Skew-symmetric.</li>
+            <li>Skew-symmetric $\implies a_{ii}=0$ لكل $i$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 3,
+        code: 'Ch 3',
+        title: 'Determinants',
+        arTitle: 'المحددات وتطبيقاتها',
+        color: 'sky',
+        explanation: String.raw`
+          <p class="mb-2">المحدد $|A|$ رقم مرتبط بأي مصفوفة <strong>مربعة</strong>:</p>
+          <ul class="list-disc pr-5 space-y-1 text-sm mb-3">
+            <li>$1\times 1$: $|[a]| = a$ (مش قيمة مطلقة! $|[-5]|=-5$).</li>
+            <li>$2\times 2$: $\begin{vmatrix}a&b\\c&d\end{vmatrix} = ad - bc$.</li>
+            <li><strong>Cofactor:</strong> $C_{ij} = (-1)^{i+j} M_{ij}$ مع إشارات لوحة الشطرنج $\begin{pmatrix}+&-&+\\-&+&-\\+&-&+\end{pmatrix}$.</li>
+            <li><strong>طريقة ساروس (Sarrus Rule):</strong> أسرع طريقة لمحدد $3\times 3$ (مجموع الأقطار الرئيسية − مجموع الأقطار العكسية).</li>
+            <li><strong>المصفوفة المثلثية:</strong> محددها = حاصل ضرب عناصر القطر الرئيسي.</li>
+          </ul>
+          <p class="font-bold text-sm mb-1">أهم خصائص المحددات:</p>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+            $$|A^T|=|A|,\quad |AB|=|A||B|,\quad |A^n|=|A|^n,\quad |cA|=c^n|A|,\quad |A+B|\neq |A|+|B|$$
+          </div>
+          <p class="text-sm"><strong>تطبيقات سريعة:</strong> قاعدة كرامر $x_i = \frac{|A_i|}{|A|}$، مساحة المثلث $= \frac{1}{2}\left|\det\begin{pmatrix}x_1&y_1&1\\x_2&y_2&1\\x_3&y_3&1\end{pmatrix}\right|$، والنقاط على استقامة واحدة إذا كانت المساحة (المحدد) $= 0$.</p>
+        `,
+        trap: String.raw`<strong>فخ امتحان قاتل!</strong> $|cA| = c^n |A|$ حيث $n$ رتبة المصفوفة! فلو $A$ من الرتبة $3\times 3$ يبقى $|5A| = 5^3|A| = 125|A|$ مش $5|A|$!`,
+        examples: [
+          {
+            title: 'مثال محلول: فكرة الـ $k + 1/k$ المتكررة في الامتحانات',
+            body: String.raw`
+              <p class="mb-2">إذا كان $\begin{vmatrix}k+1/k & 1\\ 1 & k+1/k\end{vmatrix} = 15$ أوجد $k^2 + 1/k^2$.</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$\left(k+\frac{1}{k}\right)^2 - 1 = 15 \implies k^2 + 2 + \frac{1}{k^2} = 16 \implies k^2+\frac{1}{k^2} = 14$$
+              </div>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. الفرق بين المصفوفة والمحدد</h4>
+              <p class="text-sm">المصفوفة جدول أرقام، لكن <strong>المحدد (Determinant)</strong> هو <strong>رقم واحد</strong> بيتحسب للمصفوفات <strong>المربعة فقط</strong> وبيتكتب بين خطين رأسيين $|A|$ أو $\det(A)$. <strong>انتبه:</strong> $|[-5]| = -5$ (مش قيمة مطلقة!).</p>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. حساب محدد $1\times 1$ و $2\times 2$ و $3\times 3$</h4>
+              <ul class="list-disc pr-5 space-y-1.5 text-sm">
+                <li><strong>$1\times 1$:</strong> $|[a]| = a$.</li>
+                <li><strong>$2\times 2$:</strong> $\begin{vmatrix}a&b\\c&d\end{vmatrix} = ad - bc$.</li>
+                <li><strong>$3\times 3$ بالـ Minor و Cofactor:</strong> نشطب صف $i$ وعمود $j$ فيبقى محدد $2\times 2$ اسمه $M_{ij}$، ثم نضربه في إشارة الشطرنج $(-1)^{i+j}$:
+                  $$C_{ij} = (-1)^{i+j} M_{ij},\quad \text{الإشارات:}\;\begin{pmatrix}+&-&+\\-&+&-\\+&-&+\end{pmatrix}$$
+                  <strong>نصيحة ذهبية:</strong> اختار الصف أو العمود اللي فيه <strong>أكتر أصفار</strong> عشان تختصر الحساب!</li>
+                <li><strong>$3\times 3$ بطريقة ساروس (Sarrus Rule):</strong> انسخ أول عمودين جنب المحدد، واجمع حاصل ضرب الأقطار النازلة (↘) واطرح منه مجموع الأقطار الصاعدة (↗). <strong class="text-rose-600 dark:text-rose-400">تحذير: تشتغل لمحدد $3\times 3$ فقط!</strong></li>
+                <li><strong>$4\times 4$ وأكبر:</strong> نستخدم عمليات الصفوف لتحويلها لمصفوفة مثلثية، أو نفك حول صف/عمود مليان أصفار.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. خصائص المحددات وتأثير عمليات الصفوف (EROs)</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr><th class="p-2 text-right border border-slate-200 dark:border-slate-700">الحالة / العملية</th><th class="p-2 text-right border border-slate-200 dark:border-slate-700">التأثير على قيمة $|A|$</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">صف/عمود صفري أو متساويين أو متناسبين</td><td class="p-2 border border-slate-200 dark:border-slate-700">$|A| = 0$ فوراً</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">تبديل صفين ($R_i \leftrightarrow R_j$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">نضرب المحدد في $-1$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">ضرب صف في $k$ ($kR_i \to R_i$)</td><td class="p-2 border border-slate-200 dark:border-slate-700">نضرب المحدد في $k$ (ومنه <strong>$|cA_{n\times n}| = c^n|A|$</strong>!)</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">إضافة مضاعف صف لصف آخر ($R_i + kR_j$)</td><td class="p-2 border border-slate-200 dark:border-slate-700"><strong>لا يتغير المحدد!</strong></td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">المدور والضرب والقوى والمعكوس</td><td class="p-2 border border-slate-200 dark:border-slate-700">$|A^T|=|A|$، $|AB|=|A||B|$، $|A^n|=|A|^n$، $|A^{-1}|=1/|A|$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">مصفوفة مثلثية أو قطرية</td><td class="p-2 border border-slate-200 dark:border-slate-700">حاصل ضرب عناصر القطر الرئيسي</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">4. التطبيقات التلاتة للمحددات</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>قاعدة كرامر (Cramer’s Rule):</strong> $x_i = \frac{|A_i|}{|A|}$ بشرط $|A|\neq 0$ (لو $|A|=0$ تفشل القاعدة).</li>
+                <li><strong>مساحة المثلث:</strong> $\text{Area} = \frac{1}{2}\left|\det\begin{pmatrix}x_1&y_1&1\\x_2&y_2&1\\x_3&y_3&1\end{pmatrix}\right|$. ولو طلعت $=0$ فالنقاط <strong>على استقامة واحدة (Collinear)</strong>.</li>
+                <li><strong>معادلة المستوى المار بـ 3 نقاط:</strong> نفك محدد $3\times 3$ ونساويه بالصفر.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 3:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>$|cA| = c^n |A|$ مش $c|A|$:</strong> كل صف بيطلع بره عامل $c$، فلما تكون $3\times 3$ يطلع $c^3$.</li>
+            <li><strong>ممنوع توزيع المحدد على الجمع:</strong> $|A+B| \neq |A| + |B|$ في العموم.</li>
+            <li><strong>$|[-5]| = -5$</strong> مش $5$ — علامة المحدد غير علامة القيمة المطلقة.</li>
+            <li><strong>ساروس لـ $3\times 3$ فقط:</strong> لو طبقتها على $4\times 4$ هيديلك إجابة غلط تماماً!</li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1 (من الصفر): محدد $3\times 3$ بـ Cofactor و Sarrus',
+            body: String.raw`
+              <p class="mb-2">احسب محدد $A=\begin{pmatrix}2&-1&3\\0&4&-2\\1&2&1\end{pmatrix}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$\text{Cofactor (الصف 1): } 2\begin{vmatrix}4&-2\\2&1\end{vmatrix} - (-1)\begin{vmatrix}0&-2\\1&1\end{vmatrix} + 3\begin{vmatrix}0&4\\1&2\end{vmatrix} = 2(8)+1(2)+3(-4)=6$$
+                $$\text{Sarrus: } (8+2+0) - (12-8+0) = 10 - 4 = 6$$
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400">الطريقتين طلعوا نفس القيمة ($|A|=6$) بالظبط!</p>
+            `
+          },
+          {
+            title: 'مثال 2: فكرة $k+1/k$ المتكررة',
+            body: String.raw`
+              <p class="mb-2">لو $\begin{vmatrix}k+1/k&1\\1&k+1/k\end{vmatrix}=15$ أوجد $k^2+1/k^2$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\left(k+\frac{1}{k}\right)^2 - 1 = 15 \implies k^2 + 2 + \frac{1}{k^2} = 16 \implies k^2 + \frac{1}{k^2} = 14$$</div>
+            `
+          },
+          {
+            title: 'مثال 3: حل نظام $2\times 2$ بقاعدة كرامر + مساحة مثلث',
+            body: String.raw`
+              <p class="mb-2">حل $2x+3y=8,\; x-y=-1$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$|A|=\begin{vmatrix}2&3\\1&-1\end{vmatrix}=-5,\quad |A_x|=\begin{vmatrix}8&3\\-1&-1\end{vmatrix}=-5,\quad |A_y|=\begin{vmatrix}2&8\\1&-1\end{vmatrix}=-10 \implies x=1,\; y=2$$</div>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>المحدد $= 0$ لو: صف/عمود صفري، أو صفين/عمودين متساويين، أو واحد مضاعف للثاني.</li>
+            <li>$|cA_{n\times n}| = c^n|A|$.</li>
+            <li>لو $|A|\neq 0 \implies A$ قابلة للعكس (Invertible / Non-singular).</li>
+            <li>عند فك محدد $4\times 4$ اختار الصف أو العمود اللي فيه <strong>أكتر أصفار</strong>.</li>
+          </ul>
+        `
+      },
+      {
+        id: 4,
+        code: 'Ch 4',
+        title: 'Multiplicative Inverse of a Matrix',
+        arTitle: 'المعكوس الضربي للمصفوفة',
+        color: 'emerald',
+        explanation: String.raw`
+          <p class="mb-2">المصفوفة $A$ ليها معكوس $A^{-1}$ لو وفقط لو كانت مربعة و $|A|\neq 0$. المعكوس بيُحسب باستخدام المصفوفة المرافقة <strong>Adjoint</strong>:</p>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+            $$\operatorname{adj}(A) = (C_{ij})^T,\quad A\operatorname{adj}(A)=\operatorname{adj}(A)A=|A|I,\quad A^{-1}=\frac{1}{|A|}\operatorname{adj}(A)$$
+          </div>
+          <p class="text-sm mb-2"><strong>اختصار $2\times 2$:</strong> بدّل القطر الرئيسي واعكس إشارات القطر العكسي واقسم على $ad-bc$.</p>
+          <ul class="list-disc pr-5 space-y-1 text-sm">
+            <li>$(AB)^{-1} = B^{-1}A^{-1}$ (اعكس الترتيب!)</li>
+            <li>$(kA)^{-1} = \frac{1}{k}A^{-1}$، و $|A^{-1}| = \frac{1}{|A|}$، و $(A^T)^{-1}=(A^{-1})^T$.</li>
+            <li><strong>قوانين الـ Adjoint المهمة جداً:</strong> $|\operatorname{adj}(A)|=|A|^{n-1}$، $\operatorname{adj}(kA)=k^{n-1}\operatorname{adj}(A)$، $\operatorname{adj}(AB)=\operatorname{adj}(B)\operatorname{adj}(A)$.</li>
+            <li>المصفوفة Skew-symmetric من رتبة <strong>فردية</strong> ($n$ odd) دايماً Singular ($|A|=0$). لكن لو $n$ زوجي ممكن تكون Invertible زي $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$.</li>
+          </ul>
+        `,
+        trap: String.raw`<strong>فخ امتحان!</strong> $(kA)^{-1} = \frac{1}{k}A^{-1}$ مش $kA^{-1}$! وكمان في مسائل التشفير (Cryptogram): فك الشفرة بيكون $P = A^{-1}Q$.`,
+        examples: [
+          {
+            title: 'مثال محلول: إيجاد $A^{-1}$ من معادلة كثيرة حدود',
+            body: String.raw`
+              <p class="mb-2">لو $A^3 - 3A^2 + A - I = 0$ أوجد $A^{-1}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$I = A^3 - 3A^2 + A = A(A^2 - 3A + I) \implies A^{-1} = A^2 - 3A + I$$
+              </div>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. مفهوم المعكوس الضربي وشرط وجوده</h4>
+              <p class="text-sm">المعكوس الضربي $A^{-1}$ هو المصفوفة الوحيدة اللي بتحقق $AA^{-1} = A^{-1}A = I$. وبتكون موجودة <strong>لو وفقط لو</strong> المصفوفة مربعة و<strong>$|A|\neq 0$ (Non-singular)</strong>.</p>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. اختصار $2\times 2$ وطريقة Adjoint لـ $3\times 3$</h4>
+              <p class="text-sm mb-2"><strong>لمصفوفة $2\times 2$:</strong> بدّل عنصري القطر الرئيسي، واعكس إشارات القطر العكسي، واقسم على المحدد:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$A=\begin{pmatrix}a&b\\c&d\end{pmatrix} \implies A^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$$</div>
+              <p class="text-sm"><strong>طريقة Adjoint لـ $3\times 3$ في 4 خطوات:</strong> (1) احسب $|A|$ وتأكد إنه $\neq 0$. (2) احسب الـ 9 cofactors $C_{ij}=(-1)^{i+j}M_{ij}$. (3) خد <strong>المدور</strong> عشان تجيب $\operatorname{adj}(A)=(C_{ij})^T$. (4) اقسم: $A^{-1}=\frac{1}{|A|}\operatorname{adj}(A)$.</p>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. خصائص المعكوس وقوانين الـ Adjoint</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr><th class="p-2 text-right border border-slate-200 dark:border-slate-700">الخاصية</th><th class="p-2 text-right border border-slate-200 dark:border-slate-700">الصيغة</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">المعكوس المضاعف والضرب</td><td class="p-2 border border-slate-200 dark:border-slate-700">$(A^{-1})^{-1}=A$، $(AB)^{-1}=B^{-1}A^{-1}$، $(ABC)^{-1}=C^{-1}B^{-1}A^{-1}$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">الثابت والمدور والمحدد</td><td class="p-2 border border-slate-200 dark:border-slate-700">$(kA)^{-1}=\frac{1}{k}A^{-1}$، $(A^T)^{-1}=(A^{-1})^T$، $|A^{-1}|=1/|A|$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">محدد الـ Adjoint</td><td class="p-2 border border-slate-200 dark:border-slate-700">$|\operatorname{adj}(A)|=|A|^{n-1}$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">Adjoint لثابت أو ضرب</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{adj}(kA)=k^{n-1}\operatorname{adj}(A)$، $|\operatorname{adj}(kA)|=k^{n(n-1)}|A|^{n-1}$، $\operatorname{adj}(AB)=\operatorname{adj}(B)\operatorname{adj}(A)$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">Adjoint of Adjoint</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\operatorname{adj}(\operatorname{adj}(A))=|A|^{n-2}A$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">4. المعادلات المصفوفية وقواعد مهمة</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>اتجاه الضرب بيفرق:</strong> لو $AX=Y \implies X=A^{-1}Y$ (ضرب من اليسار)، لكن لو $XA=Y \implies X=YA^{-1}$ (ضرب من اليمين).</li>
+                <li><strong>التشفير (Cryptogram):</strong> التشفير $Q=AP$ وفك الشفرة $P=A^{-1}Q$.</li>
+                <li><strong>Skew-symmetric الفردية:</strong> لأي $n$ فردي، $|A|=|A^T|=|-A|=(-1)^n|A|=-|A| \implies |A|=0$ (دايماً Singular!). أما الزوجية ممكن تكون قابلة للعكس زي $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$.</li>
+                <li><strong>Orthogonal Matrix:</strong> تحقق $A^TA=I \implies A^{-1}=A^T$ و $|A|=\pm 1$.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 4:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>نسيان الـ Transpose في Adjoint:</strong> $\operatorname{adj}(A)=(C_{ij})^T$ مش $(C_{ij})$!</li>
+            <li><strong>$(kA)^{-1}=\frac{1}{k}A^{-1}$</strong> مش $kA^{-1}$.</li>
+            <li><strong>الضرب من الناحية الغلط:</strong> في $AX=Y$ و $Q=AP$ بنضرب $A^{-1}$ من <strong>اليسار</strong>!</li>
+            <li><strong>$|\operatorname{adj}(A)|=|A|^{n-1}$:</strong> متلخبطش الأس بين $n-1$ و $n$.</li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1 (من الصفر): معكوس $2\times 2$ وحل $AX=B$',
+            body: String.raw`
+              <p class="mb-2">حل $A=\begin{pmatrix}3&1\\5&2\end{pmatrix}$ مع $B=\begin{pmatrix}4\\7\end{pmatrix}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$|A|=6-5=1 \implies A^{-1}=\begin{pmatrix}2&-1\\-5&3\end{pmatrix} \implies X=A^{-1}B=\begin{pmatrix}2(4)-1(7)\\-5(4)+3(7)\end{pmatrix}=\begin{pmatrix}1\\1\end{pmatrix}$$</div>
+            `
+          },
+          {
+            title: 'مثال 2: مسألة خصائص شاملة ($n=3$)',
+            body: String.raw`
+              <p class="mb-2">لو $A, B$ مقاس $3\times 3$ و $|A|=2, |B|=-3$، احسب $|2A^{-1}\operatorname{adj}(3B)|$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$|2A^{-1}\operatorname{adj}(3B)| = 2^3 \cdot \frac{1}{|A|} \cdot |3B|^{3-1} = 8 \cdot \frac{1}{2} \cdot (27(-3))^2 = 4 \cdot (-81)^2 = 26244$$</div>
+            `
+          },
+          {
+            title: 'مثال 3: إيجاد $A^{-1}$ من معادلة كثيرة حدود',
+            body: String.raw`
+              <p class="mb-2">لو $A^3 - 3A^2 + A - I = 0$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$I = A(A^2 - 3A + I) \implies A^{-1} = A^2 - 3A + I$$</div>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>$AX=Y \implies X = A^{-1}Y$ (الضرب من اليسار!).</li>
+            <li>$|\operatorname{adj}(A)| = |A|^{n-1}$ و $\operatorname{adj}(\operatorname{adj}(A)) = |A|^{n-2}A$.</li>
+            <li>$|\operatorname{adj}(kA)| = |k^{n-1}\operatorname{adj}(A)| = k^{n(n-1)}|A|^{n-1}$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 5,
+        code: 'Ch 5',
+        title: 'System of Linear Algebraic Equations',
+        arTitle: 'أنظمة المعادلات الخطية',
+        color: 'amber',
+        explanation: String.raw`
+          <p class="mb-2">أي نظام خطي ممكن يتكتب على صورة مصفوفة موسعة $(A\mid b)$. لو $b=0$ النظام <strong>Homogeneous</strong> (ودايماً متسق Consistent لأن الحل الصفري موجود!).</p>
+          <div class="overflow-x-auto my-3">
+            <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-2 text-right border border-slate-200 dark:border-slate-700">الشرط (Rouché-Capelli)</th>
+                  <th class="p-2 text-right border border-slate-200 dark:border-slate-700">نوع الحل</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$r(A) \neq r(A\mid b)$</td><td class="p-2 border border-slate-200 dark:border-slate-700">Inconsistent (مفيش حل)</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$r(A) = r(A\mid b) = n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">حل وحيد (Unique Solution)</td></tr>
+                <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$r(A) = r(A\mid b) < n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">عدد لا نهائي من الحلول ($n-r$ متغيرات حرة)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm"><strong>REF vs RREF:</strong> الصورة الدرجية (REF) <strong>ليست وحيدة</strong>، بينما الصورة الدرجية المختزلة (RREF) <strong>وحيدة تماماً</strong>. ولحساب المعكوس بطريقة جاوس-جوردان: $(A\mid I) \xrightarrow{\text{ERO}} (I\mid A^{-1})$.</p>
+        `,
+        trap: String.raw`<strong>فخ امتحان مشهور!</strong> الصف <code>[0 0 0 5 | 0]</code> <strong>مش</strong> معناه النظام ملوش حل! ده معناه $5x_4 = 0 \implies x_4 = 0$ عادي جداً. التناقض بيحصل فقط في <code>[0 0 0 0 | c]</code> لما $c \neq 0$.`,
+        examples: [
+          {
+            title: 'مثال محلول: مناقشة الثوابت في نظام خطي',
+            body: String.raw`
+              <p class="mb-2">ناقش حلول: $x+y+z=1,\; x+ay+z=a,\; ax+y+az=b$.</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$\begin{pmatrix}1&1&1&|&1\\0&a-1&0&|&a-1\\0&1-a&0&|&b-a\end{pmatrix} \sim \begin{pmatrix}1&1&1&|&1\\0&a-1&0&|&a-1\\0&0&0&|&b-1\end{pmatrix}$$
+              </div>
+              <p class="text-xs sm:text-sm">لو $b\neq 1$: مفيش حل (Inconsistent). لو $b=1$ و $a\neq 1$: عدد لا نهائي بمتغير حر واحد ($y=1, x=-t, z=t$). لو $a=1, b=1$: عدد لا نهائي بمتغيرين حرين.</p>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. المعادلة الخطية والاحتمالات التلاتة للحل</h4>
+              <p class="text-sm mb-2">في المعادلة الخطية، كل المتغيرات أس $1$ ومضروبة في ثوابت فقط (مسموح $\sqrt{5}x$، ممنوع $xy, x^2, \sin x, 1/x$). أي نظام خطي له <strong>واحد من 3 احتمالات فقط</strong> (مستحيل حلين!):</p>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>0 حل (Inconsistent):</strong> خطين متوازيين لا يتقاطعان.</li>
+                <li><strong>حل وحيد (Unique):</strong> خطين يتقاطعان في نقطة واحدة.</li>
+                <li><strong>عدد لا نهائي من الحلول ($\infty$):</strong> خطين منطبقين على بعض.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. الفرق بين REF و RREF</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr><th class="p-2 text-right border border-slate-200 dark:border-slate-700">REF (الصورة الدرجية)</th><th class="p-2 text-right border border-slate-200 dark:border-slate-700">RREF (المختزلة)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">الصفوف الصفرية في الأسفل</td><td class="p-2 border border-slate-200 dark:border-slate-700">كل شروط REF +</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">الأصفار تحت الـ Pivot فقط</td><td class="p-2 border border-slate-200 dark:border-slate-700">الأصفار <strong>فوق وتحت</strong> الـ Pivot، والـ Pivot $=1$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700"><strong>ليست وحيدة</strong> (تعتمد على خطواتك)</td><td class="p-2 border border-slate-200 dark:border-slate-700"><strong>وحيدة تماماً</strong> لأي مصفوفة!</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. نظرية Rouché-Capelli والنظام المتجانس</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>$r(A) \neq r(A\mid b)$:</strong> مفيش حل (Inconsistent).</li>
+                <li><strong>$r(A) = r(A\mid b) = n$:</strong> حل وحيد (Unique Solution).</li>
+                <li><strong>$r(A) = r(A\mid b) &lt; n$:</strong> عدد لا نهائي، وعدد المتغيرات الحرة (Free Variables) هو <strong>$n - r$</strong>.</li>
+                <li><strong>النظام المتجانس ($Ax=0$):</strong> دايماً <strong>Consistent</strong> لأن الحل الصفري $x=0$ (Trivial) موجود. وبتظهر حلول غير صفرية (Nontrivial) لو $r &lt; n$ (أو للمربعة لو $|A|=0$، ولو عدد المجاهيل $n &gt; m$ حتماً في حلول غير صفرية!).</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">4. جاوس-جوردان والتطبيقات</h4>
+              <p class="text-sm">لحساب المعكوس: $(A\mid I) \xrightarrow{\text{ERO}} (I\mid A^{-1})$. وفي شبكات المرور بنطبق قاعدة <strong>IN = OUT</strong> عند كل تقاطع (Node)، وفي وزن المعادلات الكيميائية بنساوي عدد ذرات كل عنصر بين الطرفين.</p>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 5:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>الصف <code>[0 0 0 5 | 0]</code>:</strong> معناه $5x_4=0 \implies x_4=0$ عادي، مش تناقض! التناقض فقط في <code>[0 0 0 0 | c]</code> لما $c\neq 0$.</li>
+            <li><strong>الـ REF مش وحيدة:</strong> الـ RREF هي الوحيدة.</li>
+            <li><strong>في المتجانس ($Ax=0$):</strong> لو $|A|\neq 0$ يبقى الحل الصفري فقط (مش "مفيش حل"!).</li>
+            <li><strong>الإشارة السالبة في شبكات المرور:</strong> معناها اتجاه التدفق عكس السهم المفترض، مش غلطة!</li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1: حل نظام فيه متغير حر بالصورة البارامترية',
+            body: String.raw`
+              <p class="mb-2">حل $x+2y-z=1,\; 2x+4y+z=5$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\begin{pmatrix}1&2&-1&|&1\\2&4&1&|&5\end{pmatrix}\xrightarrow{R_2-2R_1}\begin{pmatrix}1&2&-1&|&1\\0&0&3&|&3\end{pmatrix}\implies z=1,\; x+2y=2$$</div>
+              <p class="text-xs sm:text-sm">بفرض المتغير الحر $y=t$: الحل العام $(2-2t,\; t,\; 1)$.</p>
+            `
+          },
+          {
+            title: 'مثال 2: مناقشة الثوابت $a, b$ في نظام $3\times 3$',
+            body: String.raw`
+              <p class="mb-2">نظام: $x+y+z=1,\; x+ay+z=a,\; ax+y+az=b$ يتحول إلى:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\begin{pmatrix}1&1&1&|&1\\0&a-1&0&|&a-1\\0&0&0&|&b-1\end{pmatrix}$$</div>
+              <p class="text-xs sm:text-sm">لو $b\neq 1$: مفيش حل. لو $b=1, a\neq 1$: عدد لا نهائي بمتغير حر واحد. لو $a=b=1$: عدد لا نهائي بمتغيرين حرين.</p>
+            `
+          },
+          {
+            title: 'مثال 3: وزن معادلة كيميائية بحذف جاوس',
+            body: String.raw`
+              <p class="mb-2">اوزن: $x_1 C_3H_8 + x_2 O_2 \to x_3 CO_2 + x_4 H_2O$:</p>
+              <p class="text-xs sm:text-sm">C: $3x_1=x_3$ | H: $8x_1=2x_4 \implies x_4=4x_1$ | O: $2x_2=2x_3+x_4=10x_1 \implies x_2=5x_1$. بوضع $x_1=1$: $1, 5 \to 3, 4$.</p>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>أي نظام خطي يا إما: 0 حل، يا 1 حل، يا $\infty$ حلول. (مستحيل حلين بس!).</li>
+            <li>Homogeneous ($Ax=0$) له حلول غير صفرية (Nontrivial) $\iff r(A) < n$ (ولو مربعة $\iff |A|=0$).</li>
+            <li>في شبكات المرور: مجموع الداخل (IN) = مجموع الخارج (OUT) عند كل تقاطع (Node).</li>
+          </ul>
+        `
+      },
+      {
+        id: 6,
+        code: 'Ch 6',
+        title: 'Eigenvalues and Eigenvectors',
+        arTitle: 'القيم والمتجهات الذاتية',
+        color: 'rose',
+        explanation: String.raw`
+          <p class="mb-2">المعادلة الأساسية: $AX = \lambda X \iff (A-\lambda I)X = 0$ حيث $X\neq 0$. المعادلة المميزة هي $\Delta(\lambda)=|A-\lambda I|=0$.</p>
+          <ul class="list-disc pr-5 space-y-1 text-sm mb-3">
+            <li><strong>اختصارات ذهبية:</strong> $\sum \lambda_i = \operatorname{tr}(A)$، و $\prod \lambda_i = |A|$. للمثلثية والقطرية: القيم الذاتية هي عناصر القطر الرئيسي.</li>
+            <li><strong>التحويلات:</strong> $A^k \to \lambda^k$ | $A^{-1} \to 1/\lambda$ | $cA \to c\lambda$ | $A^T \to \lambda$ | $\operatorname{adj}(A) \to |A|/\lambda$ | $A+cI \to \lambda+c$.</li>
+            <li><strong>نظرية Cayley-Hamilton:</strong> كل مصفوفة مربعة بتحقق معادلتها المميزة! بنستخدمها لحساب $A^{-1}$ و $A^3, A^4$ بسرعة.</li>
+            <li><strong>Diagonalization:</strong> $P^{-1}AP = D$ حيث أعمدة $P$ هي الـ Eigenvectors المستقلة. لو القيم الذاتية كلها مختلفة $\implies$ دايماً Diagonalizable (والعكس غير صحيح!).</li>
+          </ul>
+        `,
+        trap: String.raw`<strong>فخ امتحان!</strong> المتجه الذاتي $X$ <strong>لازم يكون غير صفري ($X\neq 0$)</strong>. وكمان مصفوفة الوحدة $I$ Diagonalizable مع إن قيمها الذاتية مكررة ($1,1,\dots,1$).`,
+        examples: [
+          {
+            title: 'مثال محلول: Diagonalization لمصفوفة $2\times 2$',
+            body: String.raw`
+              <p class="mb-2">لمصفوفة $A=\begin{pmatrix}6&-1\\2&3\end{pmatrix}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+                $$|A-\lambda I|=\lambda^2-9\lambda+20=(\lambda-4)(\lambda-5)=0 \implies \lambda=4,5$$
+                $$v_1=\begin{pmatrix}1\\2\end{pmatrix},\; v_2=\begin{pmatrix}1\\1\end{pmatrix} \implies P=\begin{pmatrix}1&1\\2&1\end{pmatrix},\; D=\begin{pmatrix}4&0\\0&5\end{pmatrix},\; A^k=PD^kP^{-1}$$
+              </div>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. الحدس الهندسي والوصفة الثابتة في 4 خطوات</h4>
+              <p class="text-sm mb-2">لما نضرب المصفوفة $A$ في المتجه الذاتي $X\neq 0$، اتجاهه <strong>مبيتغيرش</strong>! بس بيتمدد أو ينكمش بمعامل $\lambda$: $AX=\lambda X \iff (A-\lambda I)X=0$.</p>
+              <ol class="list-decimal pr-5 space-y-1 text-sm">
+                <li>كوّن المعادلة المميزة $|A-\lambda I|=0$ (اختصار $2\times 2$: $\lambda^2 - \operatorname{tr}(A)\lambda + |A| = 0$).</li>
+                <li>حل المعادلة لاستخراج القيم الذاتية $\lambda_1, \dots, \lambda_n$.</li>
+                <li>لكل $\lambda_i$ عوّض في $(A-\lambda_i I)X=0$ (فحص ذهبي: لازم صف واحد على الأقل يتصفر!).</li>
+                <li>اكتب المتجهات الذاتية غير الصفرية $v_i$.</li>
+              </ol>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. جدول الاختصارات وتحويلات القيم الذاتية</h4>
+              <p class="text-sm mb-2">$\sum \lambda_i = \operatorname{tr}(A)$، $\prod \lambda_i = |A|$، والمصفوفة Singular $\iff \lambda=0$ إحدى قيمها الذاتية.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr><th class="p-2 text-right border border-slate-200 dark:border-slate-700">المصفوفة</th><th class="p-2 text-right border border-slate-200 dark:border-slate-700">القيمة الذاتية</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$cA$ / $A^k$ / $A+cI$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$c\lambda$ / $\lambda^k$ / $\lambda+c$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$A^T$ / $B^{-1}AB$ (Similar)</td><td class="p-2 border border-slate-200 dark:border-slate-700">نفس القيم $\lambda$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$A^{-1}$ / $\operatorname{adj}(A)$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$1/\lambda$ / $|A|/\lambda$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. نظرية Cayley-Hamilton والتقطير (Diagonalization)</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>Cayley-Hamilton:</strong> كل مصفوفة مربعة بتحقق معادلتها المميزة (عوّض $\lambda\to A$ والثابت $c\to cI$). مفيدة جداً لحساب $A^{-1}$ و $A^3, A^4$.</li>
+                <li><strong>Diagonalization ($P^{-1}AP=D$):</strong> أعمدة $P$ هي الـ Eigenvectors المستقلة بنفس ترتيب $\lambda_i$ في قطر $D$. المصفوفة قابلة للتقطير لو <strong>GM = AM</strong> لكل قيمة ذاتية (حيث $GM = \operatorname{nullity}(A-\lambda I)$). ولو القيم كلها مختلفة $\implies$ دايماً Diagonalizable!</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 6:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>المتجه الصفري $X=0$ عمره ما يبقى Eigenvector!</strong></li>
+            <li><strong>في Cayley-Hamilton:</strong> متنساش تضرب الحد الثابت في $I$ (اكتب $+9I$ مش $+9$).</li>
+            <li><strong>مصفوفة الوحدة $I$ Diagonalizable</strong> رغم إن قيمها مكررة ($1,1,\dots,1$).</li>
+            <li><strong>ترتيب أعمدة $P$ لازم يطابق ترتيب $\lambda_i$ في $D$!</strong></li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1: تقطير $A=\begin{pmatrix}6&-1\\2&3\end{pmatrix}$ والتحقق',
+            body: String.raw`
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\lambda^2-9\lambda+20=(\lambda-4)(\lambda-5)=0 \implies \lambda_1=4,\;\lambda_2=5$$
+              $$v_1=\begin{pmatrix}1\\2\end{pmatrix},\; v_2=\begin{pmatrix}1\\1\end{pmatrix}\implies P=\begin{pmatrix}1&1\\2&1\end{pmatrix},\; D=\begin{pmatrix}4&0\\0&5\end{pmatrix}$$</div>
+              <p class="text-xs sm:text-sm">تحقق: $\operatorname{tr}(A)=9=4+5$ و $|A|=20=4\times 5$ ✓.</p>
+            `
+          },
+          {
+            title: 'مثال 2: Cayley-Hamilton لـ $A=\begin{pmatrix}3&1\\-1&2\end{pmatrix}$',
+            body: String.raw`
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\lambda^2-5\lambda+7=0 \implies A^2-5A+7I=0 \implies A^{-1}=\frac{1}{7}(5I-A)=\frac{1}{7}\begin{pmatrix}2&-1\\1&3\end{pmatrix}$$</div>
+            `
+          },
+          {
+            title: 'مثال 3: مصفوفة غير قابلة للتقطير (AM &gt; GM)',
+            body: String.raw`
+              <p class="text-xs sm:text-sm">المصفوفة $\begin{pmatrix}2&1\\0&2\end{pmatrix}$ ليها $\lambda=2$ بتكرار $AM=2$، لكن $A-2I=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ ليها $\operatorname{nullity}=1=GM &lt; AM$، إذن غير قابلة للتقطير.</p>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>$A$ Singular $\iff \lambda = 0$ إحدى القيم الذاتية.</li>
+            <li>القيم الذاتية لـ $B^{-1}AB$ (Similar matrices) هي نفس قيم $A$.</li>
+            <li>$A^k = P \operatorname{diag}(\lambda_1^k,\dots,\lambda_n^k) P^{-1}$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 7,
+        code: 'Ch 7',
+        title: 'Vector Spaces',
+        arTitle: 'الفضاءات المتجهية',
+        color: 'teal',
+        explanation: String.raw`
+          <p class="mb-2">الفضاء المتجهي (Vector Space) لازم يحقق 10 مسلمات. أشهر الفضاءات: $\mathbb{R}^n, P_n, M_{m,n}, C[a,b]$.</p>
+          <ul class="list-disc pr-5 space-y-1 text-sm mb-3">
+            <li><strong>اختبار الفضاء الجزئي (Subspace Test):</strong> 3 شروط فقط: (1) يحتوي المتجه الصفري $0\in W$، (2) مغلق تحت الجمع، (3) مغلق تحت الضرب في عدد قياسي.</li>
+            <li><strong>الأبعاد القياسية (Dimensions):</strong> $\dim(\mathbb{R}^n)=n$، <strong>$\dim(P_n)=n+1$</strong>، $\dim(M_{m,n})=mn$، $\dim(\text{Sym}_n)=\frac{n(n+1)}{2}$، $\dim(\text{Skew}_n)=\frac{n(n-1)}{2}$، $\dim(D_n)=n$.</li>
+            <li><strong>الاستقلال الخطي (LI):</strong> عدد متجهات أكبر من $\dim(V)$ $\implies$ LD فوراً! أي مجموعة فيها المتجه الصفري $\implies$ LD فوراً!</li>
+            <li><strong>نظرية Rank–Nullity:</strong> لأي مصفوفة $A$ مقاسها $m\times n$:
+              $$\operatorname{rank}(A) + \operatorname{nullity}(A) = n \quad (\text{عدد الأعمدة!})$$
+            </li>
+          </ul>
+        `,
+        trap: String.raw`<strong>فخ امتحان قاتل!</strong> $\dim(P_n) = n+1$ مش $n$ (لأن فيه الحد الثابت $1$)! وكمان $\operatorname{rank}+\operatorname{nullity} = n$ (<strong>عدد الأعمدة</strong> مش الصفوف)! وعمليات الصفوف بتحافظ على Row Space لكن بتغيّر Column Space!`,
+        examples: [
+          {
+            title: 'مثال محلول: Row, Col, Null Space',
+            body: String.raw`
+              <p class="mb-2">لإيجاد أساسيات مصفوفة $A$ بعد تحويلها لـ REF/RREF:</p>
+              <ul class="list-disc pr-5 text-xs sm:text-sm space-y-1">
+                <li><strong>Row(A) Basis:</strong> الصفوف غير الصفرية في REF/RREF.</li>
+                <li><strong>Col(A) Basis:</strong> الأعمدة <strong>الأصلية</strong> في $A$ المقابلة لمواضع الـ pivots في REF.</li>
+                <li><strong>N(A) Basis:</strong> حل النظام المتجانس $Ax=0$ بدلالة المتغيرات الحرة.</li>
+              </ul>
+            `
+          }
+        ],
+        detailedExplanation: String.raw`
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">1. مفهوم الفضاء المتجهي والأبعاد القياسية</h4>
+              <p class="text-sm mb-2">الفضاء المتجهي يحقق 10 مسلمات (الإغلاق للجمع والضرب، الإبدال، التجميع، وجود المتجه الصفري $\mathbf{0}$، المعكوس الجمعي، وقوانين التوزيع والواحد). وممكن تُعرَّف عليه عمليات غير تقليدية ($\oplus, \odot$).</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <thead class="bg-slate-100 dark:bg-slate-800">
+                    <tr><th class="p-2 text-right border border-slate-200 dark:border-slate-700">الفضاء</th><th class="p-2 text-right border border-slate-200 dark:border-slate-700">البُعد ($\dim$)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$\mathbb{R}^n$ / $D_n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$n$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700"><strong>$P_n$</strong> (كثيرات الحدود حتى الدرجة $n$)</td><td class="p-2 border border-slate-200 dark:border-slate-700"><strong>$n + 1$</strong> (بسبب الحد الثابت $1$!)</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$M_{m,n}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$m \times n$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$\text{Sym}_n$ / المثلثية</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\frac{n(n+1)}{2}$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">$\text{Skew}_n$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$\frac{n(n-1)}{2}$</td></tr>
+                    <tr><td class="p-2 border border-slate-200 dark:border-slate-700">الفضاء الصفري $\{\mathbf{0}\}$</td><td class="p-2 border border-slate-200 dark:border-slate-700">$0$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">2. اختبار الفضاء الجزئي (Subspace Test — 3 شروط)</h4>
+              <p class="text-sm">(1) $\mathbf{0}\in W$ (2) مغلق تحت الجمع $u+v\in W$ (3) مغلق تحت الضرب القياسي $cu\in W$. أمثلة فاشلة شهيرة: $y=2x+1$ (يفشل في الصفر)، $x\ge 0$ (يفشل في الضرب بسالب)، $x^2+y^2=1$ و المصفوفات Singular (تفشل في الجمع).</p>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">3. الاستقلال الخطي (LI) والأساس (Basis)</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>4 اختصارات للـ LD:</strong> وجود المتجه الصفري، متجهين مضاعف بعض، عدد المتجهات $&gt; \dim(V)$، أو مصفوفة مربعة من $n$ متجهات محددها $=0$.</li>
+                <li><strong>الأساس (Basis):</strong> لازم يكون <strong>LI + Span</strong>. ولو عدد المتجهات يساوي $\dim(V)$ بالظبط، فشرط واحد يكفي!</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">4. الفضاءات الأساسية للمصفوفة و Rank–Nullity</h4>
+              <ul class="list-disc pr-5 space-y-1 text-sm">
+                <li><strong>$\operatorname{Row}(A)$ Basis:</strong> الصفوف غير الصفرية في REF/RREF.</li>
+                <li><strong>$\operatorname{Col}(A)$ Basis:</strong> الأعمدة <strong>الأصلية في $A$</strong> المقابلة للـ pivots في REF!</li>
+                <li><strong>$N(A)$ Basis:</strong> حل النظام المتجانس $Ax=0$.</li>
+                <li><strong>Rank–Nullity:</strong> $\operatorname{rank}(A) + \operatorname{nullity}(A) = n$ (<strong>عدد الأعمدة!</strong>)، و $\operatorname{rank}(A)\le\min(m,n)$.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        detailedTrap: String.raw`
+          <div class="font-extrabold mb-1.5">⚠️ أشهر 4 أفخاخ امتحان في Ch 7:</div>
+          <ol class="list-decimal pr-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>$\dim(P_n) = n+1$</strong> مش $n$.</li>
+            <li><strong>$\operatorname{rank}+\operatorname{nullity} = n$</strong> (عدد الأعمدة مش الصفوف!).</li>
+            <li><strong>أساس $\operatorname{Col}(A)$:</strong> يؤخذ من الأعمدة <strong>الأصلية في $A$</strong> مش من REF!</li>
+            <li><strong>افحص الصفر $\mathbf{0}\in W$ أولاً</strong> في اختبار الـ Subspace.</li>
+          </ol>
+        `,
+        detailedExamples: [
+          {
+            title: 'مثال 1: مقارنة Subspace vs غير Subspace',
+            body: String.raw`
+              <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+                <li>$W_1=\{(x,y):y=2x+1\}$: <strong>ليست Subspace</strong> لأن $(0,0)\notin W_1$.</li>
+                <li>$W_2=\{(a,b,a+b):a,b\in\mathbb{R}\}$: <strong>Subspace</strong>، وبفصل المتغيرات الحرة: الأساس $\{(1,0,1),(0,1,1)\}$ و $\dim(W_2)=2$.</li>
+              </ul>
+            `
+          },
+          {
+            title: 'مثال 2: هل $S=\{1+x,\; 2+x^2,\; 3+x+x^2\}$ Basis لـ $P_2$؟',
+            body: String.raw`
+              <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\det\begin{pmatrix}1&2&3\\1&0&1\\0&1&1\end{pmatrix} = 1(-1) - 2(1) + 3(1) = 0 \implies \text{LD (ليست Basis!)}$$</div>
+            `
+          },
+          {
+            title: 'مثال 3: استخراج Row, Col, Null Space والتحقق من Rank–Nullity',
+            body: String.raw`
+              <p class="mb-2">للمصفوفة $A=\begin{pmatrix}1&2&1&0\\2&4&3&1\\1&2&2&1\end{pmatrix}$، بعد الاختزال إلى REF: $\begin{pmatrix}1&2&1&0\\0&0&1&1\\0&0&0&0\end{pmatrix}$:</p>
+              <ul class="list-disc pr-5 text-xs sm:text-sm space-y-1">
+                <li>الـ pivots في العمود 1 و 3 $\implies \operatorname{rank}(A)=2,\; \operatorname{nullity}(A)=4-2=2$.</li>
+                <li>$\operatorname{Row}(A)$: $\{(1,2,1,0),(0,0,1,1)\}$ | $\operatorname{Col}(A)$: العمود 1 و 3 <strong>الأصليين</strong> من $A$.</li>
+                <li>$N(A)$: $\{(-2,1,0,0)^T,(1,0,-1,1)^T\}$.</li>
+              </ul>
+            `
+          }
+        ],
+        cheatSheet: String.raw`
+          <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm">
+            <li>لو $\dim(V)=n$: أقل من $n$ لا يمكن أن تولّد (span)، أكتر من $n$ لا يمكن أن تكون LI.</li>
+            <li>$n$ متجهات بالظبط بتكوّن Basis $\iff$ LI $\iff$ تولّد $V$.</li>
+            <li>$\operatorname{rank}(A) = \dim(\operatorname{Row}(A)) = \dim(\operatorname{Col}(A))$.</li>
+          </ul>
+        `
+      }
+    ];
+
+    /* ================================================================
+       4. QUESTIONS DATABASE (Chapters + 28 Assign + Textbook + Exams + Extra)
+       ================================================================ */
+    const QUESTIONS = [
+      // -------- CHAPTER 1 CHECK QUIZ (6) --------
+      { id: 'c1-q1', ch: 1, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'لو مصفوفة فيها $13$ عنصر (عدد أولي)، كام مقاس (Order) مختلف ممكن تتكون؟', options: ['مقاسين فقط ($1\\times 13$ و $13\\times 1$)', 'مقاس واحد فقط', '3 مقاسات', '4 مقاسات'], ans: 0, exp: String.raw`بما إن $13$ عدد أولي، عوامله الموجبة فقط $1$ و $13$، إذن المصفوفات الممكنة $1\times 13$ و $13\times 1$.` },
+      { id: 'c1-q2', ch: 1, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'مصفوفة $A=[a_{xy}]$ مقاس $3\\times 3$ حيث $a_{xy}=6$ لو $x=y$ و $x+y$ لو $x\\neq y$. إيه مجموع عناصر القطر الرئيسي؟', options: ['$18$', '$12$', '$6$', '$9$'], ans: 0, exp: String.raw`القطر الرئيسي فيه $x=y$، إذن $a_{11}=a_{22}=a_{33}=6$. المجموع $=6+6+6=18$.` },
+      { id: 'c1-q3', ch: 1, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أي مصفوفة من دول تعتبر Upper Triangular؟', options: ['$\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$', '$\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$', '$\\begin{pmatrix}0&2\\\\2&0\\end{pmatrix}$', '$\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$'], ans: 0, exp: String.raw`في الـ Upper Triangular كل العناصر تحت القطر الرئيسي ($i>j$) أصفار.` },
+      { id: 'c1-q4', ch: 1, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'المصفوفة $A=\\begin{pmatrix}4&2\\\\6&3\\end{pmatrix}$ تعتبر:', options: ['Singular ($|A|=0$)', 'Non-singular', 'Identity', 'Diagonal'], ans: 0, exp: String.raw`$|A|=4(3)-2(6)=12-12=0 \implies A$ مصفوفة Singular.` },
+      { id: 'c1-q5', ch: 1, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'صح أم غلط: كل مصفوفة Scalar هي Diagonal، والعكس صحيح دايماً؟', options: ['غلط (العكس مش صحيح دايماً)', 'صح دايماً'], ans: 0, exp: String.raw`الـ Scalar لازم عناصر القطر تكون متساوية، لكن الـ Diagonal ممكن عناصر قطرها تختلف زي $\operatorname{diag}(1,2)$.` },
+      { id: 'c1-q6', ch: 1, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'لو $A=\\begin{pmatrix}1&3&2\\\\0&-1&4\\end{pmatrix}$ و $B=\\begin{pmatrix}5&0\\\\2&1\\end{pmatrix}$، احسب $2a_{23}-b_{11}$:', options: ['$3$', '$5$', '$-1$', '$11$'], ans: 0, exp: String.raw`$a_{23}=4$ و $b_{11}=5 \implies 2(4)-5 = 8-5 = 3$.` },
+
+      // -------- CHAPTER 2 CHECK QUIZ (6) --------
+      { id: 'c2-q1', ch: 2, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'لو $A$ مقاس $2\\times 3$ و $B$ مقاس $3\\times 4$، مقاس $AB$ هيكون:', options: ['$2\\times 4$', '$3\\times 3$', '$4\\times 2$', 'غير معرف'], ans: 0, exp: String.raw`الأبعاد الداخلية متساوية ($3=3$) فالناتج مقاسه الخارجي $2\times 4$.` },
+      { id: 'c2-q2', ch: 2, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'لو $A=\\begin{pmatrix}2&1&-2\\\\-1&0&3\\end{pmatrix}$ و $B=\\begin{pmatrix}3&1\\\\2&-1\\\\3&0\\end{pmatrix}$، أوجد $\\operatorname{tr}(AB)$:', options: ['$1$', '$3$', '$-1$', '$7$'], ans: 0, exp: String.raw`$AB=\begin{pmatrix}6+2-6 & 2-1+0\\\\-3+0+9 & -1+0+0\\end{pmatrix}=\begin{pmatrix}2&1\\\\6&-1\\end{pmatrix} \implies \operatorname{tr}(AB)=2+(-1)=1$.` },
+      { id: 'c2-q3', ch: 2, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'لو $A$ Skew-symmetric، فإيه قيمة عناصر قطرها الرئيسي؟', options: ['كلها أصفار ($0$)', 'كلها واحد ($1$)', 'أي أرقام حقيقية', 'سالب القطر'], ans: 0, exp: String.raw`لأن $a_{ii} = -a_{ii} \implies 2a_{ii}=0 \implies a_{ii}=0$.` },
+      { id: 'c2-q4', ch: 2, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أي متطابقة صح؟', options: ['$(AB)^T = B^TA^T$', '$(AB)^T = A^TB^T$', '$(A+B)^T = A^T-B^T$', '$|A^T| = -|A|$'], ans: 0, exp: String.raw`عند أخذ المدور لحاصل ضرب مصفوفتين نعكس الترتيب: $(AB)^T=B^TA^T$.` },
+      { id: 'c2-q5', ch: 2, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'لو $\\begin{pmatrix}x+2&3\\\\y-1&5\\end{pmatrix}=\\begin{pmatrix}6&3\\\\4&5\\end{pmatrix}$ فإن $x+y=$:', options: ['$9$', '$7$', '$5$', '$11$'], ans: 0, exp: String.raw`$x+2=6\implies x=4$، و $y-1=4\implies y=5 \implies x+y=9$.` },
+      { id: 'c2-q6', ch: 2, source: 'chapter', diff: 'متوسط', type: 'written', q: 'حلل المصفوفة $A=\\begin{pmatrix}1&-2&1\\\\2&-1&2\\\\2&2&2\\end{pmatrix}$ كمجموع مصفوفة Symmetric ($P$) وأخرى Skew-symmetric ($Q$).', hint: 'استخدم $P=\\frac{1}{2}(A+A^T)$ و $Q=\\frac{1}{2}(A-A^T)$.', ans: String.raw`$$A^T=\begin{pmatrix}1&2&2\\-2&-1&2\\1&2&2\end{pmatrix}$$ $$P=\frac{1}{2}(A+A^T)=\begin{pmatrix}1&0&1.5\\0&-1&2\\1.5&2&2\end{pmatrix},\quad Q=\frac{1}{2}(A-A^T)=\begin{pmatrix}0&-2&-0.5\\2&0&0\\0.5&0&0\end{pmatrix}$$` },
+
+      // -------- CHAPTER 3 CHECK QUIZ (6) --------
+      { id: 'c3-q1', ch: 3, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'لو $A$ مصفوفة $4\\times 4$ ومحددها $|A|=2$، احسب $|3A|$:', options: ['$162$', '$6$', '$18$', '$54$'], ans: 0, exp: String.raw`$|3A| = 3^4 |A| = 81 \times 2 = 162$.` },
+      { id: 'c3-q2', ch: 3, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أي حالة من دول لا تضمن إن المحدد $=0$؟', options: ['المصفوفة Symmetric', 'وجود صفين متساويين', 'وجود عمود صفري', 'صف مضاعف لصف آخر'], ans: 0, exp: String.raw`المصفوفة $I$ Symmetric ومحددها $=1\neq 0$.` },
+      { id: 'c3-q3', ch: 3, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'لو $\\begin{vmatrix}\\sin 20^\\circ & \\sin 70^\\circ \\\\ -\\cos 20^\\circ & \\cos 70^\\circ\\end{vmatrix} = 2x-3$، أوجد $x$:', options: ['$2$', '$1$', '$3$', '$0$'], ans: 0, exp: String.raw`المحدد $= \sin 20^\circ \cos 70^\circ + \cos 20^\circ \sin 70^\circ = \sin(90^\circ) = 1$. إذن $2x-3=1 \implies x=2$.` },
+      { id: 'c3-q4', ch: 3, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'قيم $\\lambda$ التي تجعل $\\begin{vmatrix}\\lambda-2 & 1\\\\ 4 & \\lambda+1\\end{vmatrix}=0$:', options: ['$\\lambda = 3, -2$', '$\\lambda = 2, -1$', '$\\lambda = 4, -2$', '$\\lambda = 1, -3$'], ans: 0, exp: String.raw`$(\lambda-2)(\lambda+1)-4 = \lambda^2-\lambda-6=(\lambda-3)(\lambda+2)=0 \implies \lambda=3,-2$.` },
+      { id: 'c3-q5', ch: 3, source: 'chapter', diff: 'متوسط', type: 'written', q: 'حل النظام التالي باستخدام قاعدة كرامر: $2x-y=1,\\; 3y-2z=1,\\; -x+3z=2$.', hint: 'احسب $|A|$ ثم استبدل كل عمود بعمود الثوابت $(1,1,2)^T$.', ans: String.raw`$|A|=\begin{vmatrix}2&-1&0\\0&3&-2\\-1&0&3\end{vmatrix}=2(9)+1(-2)=16$.<br/>$|A_x|=|A_y|=|A_z|=16 \implies x=1,\; y=1,\; z=1$.` },
+      { id: 'c3-q6', ch: 3, source: 'chapter', diff: 'سهل', type: 'written', q: 'احسب مساحة المثلث الذي رؤوسه $(0,0), (4,0), (2,5)$ باستخدام المحددات.', hint: 'المساحة $=\\frac{1}{2}|\\det(x_i, y_i, 1)|$.', ans: String.raw`$$\text{Area}=\frac{1}{2}\left|\begin{vmatrix}0&0&1\\4&0&1\\2&5&1\end{vmatrix}\right|=\frac{1}{2}|20-0|=10$$` },
+
+      // -------- CHAPTER 4 CHECK QUIZ (6) --------
+      { id: 'c4-q1', ch: 4, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'ما قيمة $(5A)^{-1}$؟', options: ['$\\frac{1}{5}A^{-1}$', '$5A^{-1}$', '$\\frac{1}{25}A^{-1}$', '$-5A^{-1}$'], ans: 0, exp: String.raw`لأن $(5A)(\frac{1}{5}A^{-1})=I$.` },
+      { id: 'c4-q2', ch: 4, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'لو $A$ من الرتبة $4\\times 4$ ومحددها $|A|=2$، احسب $|\\operatorname{adj}(A)|$:', options: ['$8$', '$4$', '$16$', '$2$'], ans: 0, exp: String.raw`$|\operatorname{adj}(A)|=|A|^{n-1}=2^{4-1}=2^3=8$.` },
+      { id: 'c4-q3', ch: 4, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'قيم $x$ التي تجعل $A=\\begin{pmatrix}x+3&0\\\\2&x-3\\end{pmatrix}$ Singular:', options: ['$x=\\pm 3$', '$x=3$ فقط', '$x=0$', '$x=\\pm 2$'], ans: 0, exp: String.raw`$|A|=(x+3)(x-3)=x^2-9=0 \implies x=\pm 3$.` },
+      { id: 'c4-q4', ch: 4, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'صح أم غلط: أي مصفوفة Skew-symmetric (بغض النظر عن رتبتها) تكون Singular دايماً.', options: ['غلط (الفردية فقط)', 'صح دايماً'], ans: 0, exp: String.raw`الفردية دايماً Singular، لكن الزوجية مثل $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ محددها $=1\neq 0$.` },
+      { id: 'c4-q5', ch: 4, source: 'chapter', diff: 'صعب', type: 'written', q: 'أوجد $A^{-1}$ باستخدام الـ Adjoint للمصفوفة $A=\\begin{pmatrix}3&0&1\\\\0&1&1\\\\2&0&4\\end{pmatrix}$. (ملحوظة: تم تصحيح إشارة خطأ مطبعي بالكتاب في صف 30).', hint: 'احسب $|A|=10$ ثم مصفوفة العوامل المرافقة ثم خذ المدور.', ans: String.raw`$|A|=3(4)+1(-2)=10$.<br/>$$A^{-1}=\frac{1}{10}\begin{pmatrix}4&0&-1\\2&10&-3\\-2&0&3\end{pmatrix}$$<br/>تحقق: $A\cdot A^{-1}=I_3$ ✓.` },
+      { id: 'c4-q6', ch: 4, source: 'chapter', diff: 'متوسط', type: 'written', q: 'إذا كانت $A^2=A$، أثبت أن $(I-2A)^{-1}=I-2A$.', hint: 'اضرب $(I-2A)(I-2A)$ واستخدم $A^2=A$.', ans: String.raw`$$(I-2A)^2 = I - 4A + 4A^2 = I - 4A + 4A = I \implies (I-2A)^{-1}=I-2A$$` },
+
+      // -------- CHAPTER 5 CHECK QUIZ (7) --------
+      { id: 'c5-q1', ch: 5, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أي معادلة من دول معادلة خطية (Linear)؟', options: ['$2x - 3y + \\sqrt{5}z = 1$', '$xy + z = 2$', '$x^2 + y = 3$', '$\\sin(x) + y = 0$'], ans: 0, exp: String.raw`المتغيرات مرفوعة لأس 1 ومضروبة في ثوابت فقط.` },
+      { id: 'c5-q2', ch: 5, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'صح أم غلط: الصورة الدرجية (REF) للمصفوفة وحيدة دايماً.', options: ['غلط (RREF هي الوحيدة)', 'صح دايماً'], ans: 0, exp: String.raw`REF بتعتمد على خطواتك، أما RREF فهي وحيدة.` },
+      { id: 'c5-q3', ch: 5, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'الصف <code>[0 0 0 5 | 0]</code> في مصفوفة موسعة معناه:', options: ['$x_4 = 0$ (النظام لسه ممكن يكون متسق)', 'النظام Inconsistent فوراً'], ans: 0, exp: String.raw`المعامل 5 موجود قدام $x_4$، فبيقول $5x_4=0 \implies x_4=0$.` },
+      { id: 'c5-q4', ch: 5, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أي نظام متجانس ($Ax=0$) دايماً:', options: ['Consistent (له الحل الصفري على الأقل)', 'Inconsistent', 'له حل وحيد فقط', 'له حلين فقط'], ans: 0, exp: String.raw`$x=0$ دايماً يحقق $Ax=0$.` },
+      { id: 'c5-q5', ch: 5, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'قيمة $h$ التي تجعل النظام $x+4y=2,\\; -3x+hy=-1$ له حل وحيد:', options: ['$h \\neq -12$', '$h = -12$', '$h = 12$', '$h \\neq 4$'], ans: 0, exp: String.raw`$|A|=h-(-12)=h+12\neq 0 \implies h\neq -12$.` },
+      { id: 'c5-q6', ch: 5, source: 'chapter', diff: 'صعب', type: 'written', q: 'اشرح خطوات إيجاد $A^{-1}$ بطريقة Gauss-Jordan للمصفوفة $A=\\begin{pmatrix}1&2\\\\3&7\\end{pmatrix}$.', hint: 'اكتب $(A|I)$ وحول اليسار إلى $I$.', ans: String.raw`$$\begin{pmatrix}1&2&|&1&0\\3&7&|&0&1\end{pmatrix}\xrightarrow{R_2-3R_1}\begin{pmatrix}1&2&|&1&0\\0&1&|&-3&1\end{pmatrix}\xrightarrow{R_1-2R_2}\begin{pmatrix}1&0&|&7&-2\\0&1&|&-3&1\end{pmatrix}$$` },
+      { id: 'c5-q7', ch: 5, source: 'chapter', diff: 'متوسط', type: 'written', q: 'حل النظام: $x+2y-z=1,\\; 2x+4y+z=5$ بالصورة البارامترية.', hint: 'عندك 3 متغيرات ومعادلتين إذن متغير حر واحد.', ans: String.raw`$R_2-2R_1: 3z=3 \implies z=1$. بالتعويض: $x+2y=2 \implies y=t,\; x=2-2t,\; z=1$.` },
+
+      // -------- CHAPTER 6 CHECK QUIZ (7) --------
+      { id: 'c6-q1', ch: 6, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'القيم الذاتية للمصفوفة $\\begin{pmatrix}4&-2&7\\\\0&-1&3\\\\0&0&5\\end{pmatrix}$ هي:', options: ['$4, -1, 5$', '$-2, 7, 3$', '$0, 0, 5$', '$4, 1, 5$'], ans: 0, exp: String.raw`المصفوفة Upper Triangular فقيمها الذاتية هي عناصر القطر الرئيسي.` },
+      { id: 'c6-q2', ch: 6, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'مصفوفة $3\\times 3$ قيمها الذاتية $2, -1, 5$. أوجد $\\operatorname{tr}(A)$ و $|A|$:', options: ['$\\operatorname{tr}=6,\\; |A|=-10$', '$\\operatorname{tr}=-10,\\; |A|=6$', '$\\operatorname{tr}=8,\\; |A|=10$', '$\\operatorname{tr}=6,\\; |A|=10$'], ans: 0, exp: String.raw`$\operatorname{tr}=\sum\lambda=2-1+5=6$، و $|A|=\prod\lambda=2(-1)(5)=-10$.` },
+      { id: 'c6-q3', ch: 6, source: 'chapter', diff: 'متوسط', type: 'mcq', q: 'لو $\\lambda=2$ قيمة ذاتية لمصفوفة $3\\times 3$ محددها $|A|=12$، فالقيمة الذاتية المناظرة في $\\operatorname{adj}(A)$ هي:', options: ['$6$', '$24$', '$1/2$', '$144$'], ans: 0, exp: String.raw`$\mu = |A|/\lambda = 12/2 = 6$.` },
+      { id: 'c6-q4', ch: 6, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'صح أم غلط: إذا كانت المصفوفة Diagonalizable فلازم كل قيمها الذاتية تكون مختلفة.', options: ['غلط (مثال: مصفوفة الوحدة $I$)', 'صح دايماً'], ans: 0, exp: String.raw`الاختلاف شرط كافي (Sufficient) وليس ضروري (Necessary).` },
+      { id: 'c6-q5', ch: 6, source: 'chapter', diff: 'متوسط', type: 'written', q: 'استخدم نظرية Cayley-Hamilton لإيجاد $A^{-1}$ حيث $A=\\begin{pmatrix}2&1\\\\3&6\\end{pmatrix}$.', hint: 'المعادلة المميزة: $\\lambda^2-8\\lambda+9=0$.', ans: String.raw`$$A^2-8A+9I=0 \implies A^{-1}=\frac{1}{9}(8I-A)=\frac{1}{9}\begin{pmatrix}6&-1\\-3&2\end{pmatrix}$$` },
+      { id: 'c6-q6', ch: 6, source: 'chapter', diff: 'متوسط', type: 'written', q: 'أوجد القيم والمتجهات الذاتية للمصفوفة $A=\\begin{pmatrix}2&-12\\\\1&-5\\end{pmatrix}$.', hint: '$|A-\\lambda I|=\\lambda^2+3\\lambda+2=0$.', ans: String.raw`$\lambda_1=-1 \implies v_1=(4,1)^T$؛ و $\lambda_2=-2 \implies v_2=(3,1)^T$.` },
+      { id: 'c6-q7', ch: 6, source: 'chapter', diff: 'صعب', type: 'written', q: 'تحقق من أن $P=\\begin{pmatrix}4&3\\\\1&1\\end{pmatrix}$ تُقطّر $A=\\begin{pmatrix}2&-12\\\\1&-5\\end{pmatrix}$ واحسب $P^{-1}AP$.', hint: 'اضرب $AP$ وتأكد إنه يساوي $PD$.', ans: String.raw`$P^{-1}AP = \begin{pmatrix}-1&0\\0&-2\end{pmatrix}=D$.` },
+
+      // -------- CHAPTER 7 CHECK QUIZ (7) --------
+      { id: 'c7-q1', ch: 7, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أوجد $\\dim(P_3)$ و $\\dim(M_{2,3})$ و $\\dim(\\text{Sym}_3)$ بالترتيب:', options: ['$4,\\; 6,\\; 6$', '$3,\\; 6,\\; 3$', '$4,\\; 5,\\; 6$', '$3,\\; 6,\\; 6$'], ans: 0, exp: String.raw`$\dim(P_3)=3+1=4$، $\dim(M_{2,3})=2\times 3=6$، $\dim(\text{Sym}_3)=3(4)/2=6$.` },
+      { id: 'c7-q2', ch: 7, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'أي مجموعة جزئية من $\\mathbb{R}^2$ تعتبر Subspace؟', options: ['$\\{(x,y): y=2x\\}$', '$\\{(x,y): y=2x+1\\}$', '$\\{(x,y): x\\ge 0\\}$', '$\\{(x,y): x^2+y^2=1\\}$'], ans: 0, exp: String.raw`المستقيم المار بنقطة الأصل $y=2x$ بيحقق شروط الـ Subspace التلاتة.` },
+      { id: 'c7-q3', ch: 7, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'مصفوفة مقاس $4\\times 7$ والـ $\\operatorname{rank}(A)=3$. إذن $\\operatorname{nullity}(A)=$:', options: ['$4$', '$1$', '$3$', '$7$'], ans: 0, exp: String.raw`$\operatorname{rank}+\operatorname{nullity}=n \implies 3+\operatorname{nullity}=7 \implies \operatorname{nullity}=4$.` },
+      { id: 'c7-q4', ch: 7, source: 'chapter', diff: 'سهل', type: 'mcq', q: 'صح أم غلط: إذا أجرينا عمليات صفوف أولية على $A$ لنحصل على $B$ فإن $\\operatorname{Col}(B)=\\operatorname{Col}(A)$.', options: ['غلط (Row Space هو اللي بيتحفظ)', 'صح دايماً'], ans: 0, exp: String.raw`عمليات الصفوف بتغير Column Space لكن بتحفظ Row Space.` },
+      { id: 'c7-q5', ch: 7, source: 'chapter', diff: 'متوسط', type: 'written', q: 'أثبت أن $S=\\{(1,0,0),(1,1,0),(1,1,1)\\}$ أساس لـ $\\mathbb{R}^3$ واكتب $(2,3,5)$ كتركيبة خطية منها.', hint: 'المصفوفة مثلثية ومحددها $=1\\neq 0$.', ans: String.raw`$(2,3,5)=c_1(1,0,0)+c_2(1,1,0)+c_3(1,1,1) \implies c_3=5,\; c_2=-2,\; c_1=-1$.` },
+      { id: 'c7-q6', ch: 7, source: 'chapter', diff: 'متوسط', type: 'written', q: 'أوجد Basis و Dimension لـ $W=\\{(d, c-d, c): c,d\\in\\mathbb{R}\\}$.', hint: 'افصل معاملات $c$ و $d$.', ans: String.raw`$W=\operatorname{span}\{(0,1,1),(1,-1,0)\}$ إذن الأساس المتجهين دول و $\dim(W)=2$.` },
+      { id: 'c7-q7', ch: 7, source: 'chapter', diff: 'متوسط', type: 'written', q: 'أوجد Rank و Nullity لـ $A=\\begin{pmatrix}1&2&0&1\\\\2&4&0&2\\\\0&0&1&-1\\end{pmatrix}$.', hint: 'الصف التاني ضعف الأول.', ans: String.raw`REF: $\begin{pmatrix}1&2&0&1\\0&0&1&-1\\0&0&0&0\end{pmatrix}$. إذن $\operatorname{rank}=2,\; \operatorname{nullity}=4-2=2$.` },
+
+      // -------- GROUP A: ALL 28 ASSIGNMENT QUESTIONS --------
+      { id: 'assign-1', ch: 3, source: 'assignment', diff: 'سهل', type: 'mcq', q: '[Assign Q1] إذا كانت $A=\\begin{pmatrix}x&2\\\\2&x\\end{pmatrix}$ و $|A^3|=125$ فإن $x=$:', options: ['$\\pm 3$', '$3$ فقط', '$\\pm 5$', '$\\pm 1$'], ans: 0, exp: String.raw`$|A|^3=125\implies |A|=5 \implies x^2-4=5 \implies x^2=9 \implies x=\pm 3$.` },
+      { id: 'assign-2', ch: 3, source: 'assignment', diff: 'متوسط', type: 'mcq', q: '[Assign Q2] حل المعادلة $\\begin{vmatrix}x^2-4&x-2\\\\x-2&x^2-4\\end{vmatrix}=0$ هو:', options: ['$x \\in \\{2,-1,-3\\}$', '$x \\in \\{2,-2\\}$', '$x \\in \\{1,3\\}$', '$x=2$ فقط'], ans: 0, exp: String.raw`$(x^2-4)^2-(x-2)^2=(x-2)^2[(x+2)^2-1]=(x-2)^2(x+1)(x+3)=0$.` },
+      { id: 'assign-3', ch: 3, source: 'assignment', diff: 'متوسط', type: 'mcq', q: '[Assign Q3] لو $\\begin{vmatrix}a+1/a&1\\\\1&a+1/a\\end{vmatrix}=8$ فإن $a^4+1/a^4=$:', options: ['$47$', '$49$', '$62$', '$7$'], ans: 0, exp: String.raw`$(a+1/a)^2=9 \implies a^2+1/a^2=7 \implies a^4+1/a^4=49-2=47$.` },
+      { id: 'assign-4', ch: 3, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q4] حل النظام باستخدام Cramer’s Rule: $\\begin{vmatrix}x&1\\\\y&2\\end{vmatrix}=3,\\; \\begin{vmatrix}y&z\\\\1&2\\end{vmatrix}=2,\\; \\begin{vmatrix}z&x\\\\2&1\\end{vmatrix}=1$.', hint: 'فك المحددات الثلاثة لتحصل على نظام خطي عادي في $x,y,z$.', ans: String.raw`$2x-y=3,\; 2y-z=2,\; z-2x=1$.<br/>$|A|=2,\; |A_x|=9,\; |A_y|=12,\; |A_z|=20 \implies x=\frac{9}{2},\; y=6,\; z=10$.` },
+      { id: 'assign-5', ch: 4, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q5] أثبت لمصفوفة $n\\times n$: (a) $(\\operatorname{adj}A)^T=\\operatorname{adj}(A^T)$ (b) $\\operatorname{adj}(kA)=k^{n-1}\\operatorname{adj}A$ (c) $\\operatorname{adj}(A^{-1})=(\\operatorname{adj}A)^{-1}=\\frac{1}{|A|}A$ (d) $|\\operatorname{adj}A|=|A|^{n-1}$ (e) $\\operatorname{adj}(\\operatorname{adj}A)=|A|^{n-2}A$.', hint: 'اعتمد على العلاقة الأساسية $A\\operatorname{adj}(A)=|A|I$.', ans: String.raw`(d) خذ المحدد للطرفين: $|A||\operatorname{adj}A|=|A|^n \implies |\operatorname{adj}A|=|A|^{n-1}$.<br/>(b) $(kA)\operatorname{adj}(kA)=|kA|I=k^n|A|I \implies \operatorname{adj}(kA)=k^{n-1}\operatorname{adj}A$.<br/>(c) $A^{-1}=\frac{1}{|A|}\operatorname{adj}A \implies \operatorname{adj}A=|A|A^{-1}$, وبأخذ المعكوس للطرفين نحصل على المطلوب.<br/>(e) طبّق تعريف $B\operatorname{adj}B=|B|I$ على $B=\operatorname{adj}A$.` },
+      { id: 'assign-6', ch: 4, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q6] مصفوفتان $3\\times 3$ حيث $|A^T|=-2,\\; |B^{-1}|=\\frac{1}{2}$. احسب: (a) $|3A^T\\operatorname{adj}B|$ (b) $|-2(\\operatorname{adj}A)^{-1}B^2|$ (c) $|\\operatorname{adj}(2AB^T)|$ (d) $|(A^2B^{-1})^T\\operatorname{adj}(3A)|$.', hint: 'إذن $|A|=-2$ و $|B|=2$ و $n=3$.', ans: String.raw`(a) $27(-2)(2^2)=-216$.<br/>(b) $(-8)(\frac{1}{4})(4)=-8$.<br/>(c) $|2AB^T|^2=(8(-2)(2))^2=(-32)^2=1024$.<br/>(d) $(4\cdot\frac{1}{2})\cdot(3^6(-2)^2)=2\cdot 729\cdot 4=5832$.` },
+      { id: 'assign-7', ch: 3, source: 'assignment', diff: 'متوسط', type: 'mcq', q: '[Assign Q7] مصفوفتان $2\\times 2$ حيث $|AB|=9,\\; |AB^{-1}|=4$. إذن $|A^T|+|B|=$:', options: ['$\\pm \\frac{15}{2}$', '$\\frac{9}{2}$', '$\\pm 6$', '$13$'], ans: 0, exp: String.raw`بضرب المعادلتين: $|A|^2=36 \implies |A|=\pm 6,\; |B|=\pm\frac{3}{2} \implies |A^T|+|B|=\pm\frac{15}{2}$.` },
+      { id: 'assign-8', ch: 4, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q8] لو $A^T=A$ و $B^T=-B$ و $A+B$ غير شاذة، و $C=(A+B)^{-1}(A-B)$، أثبت أن: (a) $C^T(A+B)C=A+B$ و (b) $C^T(A-B)C=A-B$.', hint: 'احسب $C^T=(A-B)^T((A+B)^{-1})^T=(A+B)(A-B)^{-1}$.', ans: String.raw`بما أن $C^T=(A+B)(A-B)^{-1}$:<br/>(a) $C^T(A+B)C=(A+B)(A-B)^{-1}(A+B)(A+B)^{-1}(A-B)=A+B$.<br/>(b) بالمثل: $(A+B)(A-B)^{-1}(A-B)(A+B)^{-1}(A-B)=A-B$.` },
+      { id: 'assign-9', ch: 6, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q9] للمصفوفة $A=\\begin{pmatrix}2&2&1\\\\1&3&1\\\\1&2&2\\end{pmatrix}$: أوجد القيم والمتجهات الذاتية، تحقق من Cayley-Hamilton، وأوجد $A^{-1}$ والمعادلات المميزة لـ $5A, A^2, \\operatorname{adj}A, A^{-1}$.', hint: 'المعادلة المميزة: $(\\lambda-5)(\\lambda-1)^2=0$.', ans: String.raw`(a) $\lambda=5: v_1=(1,1,1)^T$؛ $\lambda=1,1: v_2=(-2,1,0)^T, v_3=(-1,0,1)^T$.<br/>(b) $A^3-7A^2+11A-5I=0$.<br/>(c) $A^{-1}=\frac{1}{5}\begin{pmatrix}4&-2&-1\\-1&3&-1\\-1&-2&4\end{pmatrix}$.<br/>(d) $5A:\mu^3-35\mu^2+275\mu-625=0$ | $A^2:\mu^3-27\mu^2+51\mu-25=0$ | $\operatorname{adj}A:\mu^3-11\mu^2+35\mu-25=0$ | $A^{-1}:5\mu^3-11\mu^2+7\mu-1=0$.` },
+      { id: 'assign-10', ch: 4, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q10] حل معادلة المصفوفات: $(\\operatorname{tr}(M-N)-2)K + \\det(M^{-1})\\operatorname{diag}(1,3) = \\det(NL^T)M - 2MM^T + I_2 + PQ$ باستخدام المعطيات: $M=\\begin{pmatrix}1&3\\\\7&8\\end{pmatrix}, N=\\begin{pmatrix}0&-5\\\\2&1\\end{pmatrix}, L=\\begin{pmatrix}2&3\\\\-1&0\\end{pmatrix}, P=\\begin{pmatrix}1&2&0\\\\-1&0&3\\end{pmatrix}, Q=\\begin{pmatrix}4&0\\\\1&2\\\\4&-3\\end{pmatrix}$.', hint: 'احسب الثوابت أولاً: $\\operatorname{tr}(M-N)-2=6$، $|M|=-13$، $|NL^T|=30$.', ans: String.raw`$$6K=\begin{pmatrix}222/13&32\\156&81/13\end{pmatrix} \implies K=\begin{pmatrix}37/13&16/3\\26&27/26\end{pmatrix}$$` },
+      { id: 'assign-11', ch: 5, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q11] ناقش اتساق النظام: $x+2y-z=4,\\; 3x-y+2z=5,\\; 4x+y+(k^2-3)z=m$.', hint: 'اطرح $(R_1+R_2)$ من $R_3$.', ans: String.raw`الصف الأخير: $(0,0,k^2-4 \mid m-9)$.<br/>حل وحيد: $k\neq\pm 2$ | عدد لا نهائي: $k=\pm 2, m=9$ | مفيش حل: $k=\pm 2, m\neq 9$.` },
+      { id: 'assign-12', ch: 5, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q12] شبكة مرور معينية: داخل D=200، خارج A=40, C=100, B=60. التدفقات: $x_1:D\\to A, x_2:D\\to C, x_3:A\\to C, x_4:A\\to B, x_5:C\\to B$. أوجد الحل العام وأقل قيمة لـ $x_4$.', hint: 'طبق IN=OUT عند كل نقطة.', ans: String.raw`$x_1=40+x_3+x_4,\; x_2=160-x_3-x_4,\; x_5=60-x_4$ (مع $x_3\ge 0,\; 0\le x_4\le 60$). أقل قيمة $x_4=0$.` },
+      { id: 'assign-13', ch: 5, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q13] شبكة مرور دائرية: داخل L=100, T=200؛ خارج R=100, B=200. باتجاه عقارب الساعة $x_1, x_2, x_4, x_3$. اكتب الحل العام بدلالة $x_4=t$ وقيّمه عند $t=0$ و $t=100$.', hint: 'IN=OUT عند كل تقاطع.', ans: String.raw`$x_1=t-100,\; x_2=t+100,\; x_3=t-200,\; x_4=t$. عند $t=100$: $(0,200,-100,100)$ (السالب معناه اتجاه معاكس).` },
+      { id: 'assign-14', ch: 5, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q14] اوزن المعادلات الكيميائية الثلاثة باستخدام حذف جاوس: (a) $Cu_2S+HNO_3\\to Cu(NO_3)_2+CuSO_4+NO_2+H_2O$ (b) $KMnO_4+HCl\\to KCl+MnCl_2+Cl_2+H_2O$ (c) $Ca_3(PO_4)_2+H_3PO_4\\to Ca(H_2PO_4)_2$.', hint: 'ساوِ عدد ذرات كل عنصر بين الطرفين.', ans: String.raw`(a) $1, 12 \to 1, 1, 10, 6$<br/>(b) $2, 16 \to 2, 2, 5, 8$<br/>(c) $1, 4 \to 3$.` },
+      { id: 'assign-15', ch: 5, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q15] حل نظام $4\\times 4$: $2x+y+2z+w=6,\\; 4x+3y+3z-3w=-1,\\; 6x-6y+6z+12w=4,\\; 2x+2y-z+w=10$.', hint: 'اختصر بالتتالي بحذف جاوس.', ans: String.raw`الحل الدقيق: $x=-\frac{22}{13},\; y=\frac{199}{39},\; z=\frac{43}{117},\; w=\frac{415}{117}$.` },
+      { id: 'assign-16', ch: 5, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q16] ناقش حلول النظام حسب $a$: $x+y+z=1,\\; x+2y+4z=a,\\; x+4y+10z=a^2$.', hint: 'الصف الأخير $(0,0,0 \mid (a-1)(a-2))$.', ans: String.raw`مفيش حل لو $a\notin\{1,2\}$. لو $a=1$: $(1+2t,-3t,t)$. لو $a=2$: $(2t,1-3t,t)$.` },
+      { id: 'assign-17', ch: 6, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q17] أثبت أنه لمصفوفة قابلة للعكس $A$ ذات قيمة ذاتية $\\lambda$: (a) $\\lambda^{-1}$ قيمة ذاتية لـ $A^{-1}$ (b) $|A|/\\lambda$ قيمة ذاتية لـ $\\operatorname{adj}(A)$.', hint: 'ابدأ من $AX=\\lambda X$ واضرب من اليسار في $A^{-1}$ أو $\\operatorname{adj}A$.', ans: String.raw`(a) $A^{-1}AX=\lambda A^{-1}X \implies A^{-1}X=\lambda^{-1}X$.<br/>(b) $\operatorname{adj}(A)AX=\lambda\operatorname{adj}(A)X \implies |A|X=\lambda\operatorname{adj}(A)X \implies \operatorname{adj}(A)X=\frac{|A|}{\lambda}X$.` },
+      { id: 'assign-18', ch: 6, source: 'assignment', diff: 'صعب أوي', type: 'written', q: '[Assign Q18] قطّر المصفوفة $A=\\begin{pmatrix}-1&2\\\\5&2\\end{pmatrix}$ وأوجد صيغة لـ $\\cos(A), e^A, A^{1/2}, A^{26}$.', hint: 'القيم الذاتية $\\lambda=4,-3$.', ans: String.raw`$P=\begin{pmatrix}2&1\\5&-1\end{pmatrix},\; P^{-1}=\frac{1}{7}\begin{pmatrix}1&1\\5&-2\end{pmatrix}$.<br/>$f(A)=\frac{1}{7}\begin{pmatrix}2f(4)+5f(-3)&2f(4)-2f(-3)\\5f(4)-5f(-3)&5f(4)+2f(-3)\end{pmatrix}$. (لـ $A^{1/2}$ استخدم $\sqrt{-3}=i\sqrt{3}$).` },
+      { id: 'assign-19', ch: 7, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q19] تحقق أن $W=\\{\\begin{pmatrix}a&b&c\\\\-a&0&d\\\\0&-b&a+c\\end{pmatrix}\\}\\subset M_{3,3}$ Subspace وأوجد Basis و Dimension.', hint: 'افصل المعاملات الأربعة $a,b,c,d$.', ans: String.raw`نعم Subspace، و $\dim(W)=4$ (مصفوفة أساس واحدة لكل متغير من $a,b,c,d$).` },
+      { id: 'assign-20', ch: 7, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q20] أثبت أن $W=\\{X\\in M_{2,2}: XA=A^TX\\}$ فضاء جزئي من $M_{2,2}$.', hint: 'طبّق شروط Subspace التلاتة: الصفر، الجمع، الضرب القياسي.', ans: String.raw`$0\in W$ لأن $0A=0=A^T0$. ولو $X,Y\in W$ فإن $(X+Y)A=XA+YA=A^TX+A^TY=A^T(X+Y)$ و $(cX)A=c(XA)=c(A^TX)=A^T(cX)$.` },
+      { id: 'assign-21', ch: 7, source: 'assignment', diff: 'متوسط', type: 'mcq', q: '[Assign Q21] المجموعة $S=\\{(t,1,t^2),(1,t,1),(1,1,t)\\}$ تكون LI لكل قيم $t$ ما عدا:', options: ['$t = 1$', '$t = 0$', '$t = -1$', '$t = 2$'], ans: 0, exp: String.raw`المحدد $= (t-1)^2 \neq 0 \iff t\neq 1$.` },
+      { id: 'assign-22', ch: 7, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q22] أثبت أن $S=\\{v_1=1-x+x^3,\\; v_2=1+2x-x^2,\\; v_3=-2+x-x^2-x^3,\\; v_4=x+x^2-x^3\\}$ LD وأوجد العلاقة بينهم.', hint: '4 متجهات في $P_3$، حل المعادلة $c_1v_1+c_2v_2+c_3v_3+c_4v_4=0$.', ans: String.raw`العلاقة: $2v_1 + v_3 + v_4 = 0$ (أي $v_4=-2v_1-v_3$).` },
+      { id: 'assign-23', ch: 7, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q23] $W=\\{(x,y,z): 2x+3y-z=0,\\; x-y+2z=0\\}$. أوجد Basis و Dimension.', hint: 'حل النظام المتجانس في 3 متغيرات.', ans: String.raw`الأساس $\{(-1,1,1)\}$ و $\dim(W)=1$ (خط مستقيم يمر بنقطة الأصل).` },
+      { id: 'assign-24', ch: 7, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q24] هل $S=\\{(1,-1,2),(2,1,0),(3,0,2)\\}$ تولّد $\\mathbb{R}^3$؟ وما هو الفضاء المولّد؟', hint: 'لاحظ إن $v_3 = v_1 + v_2$.', ans: String.raw`لا تولّد $\mathbb{R}^3$. تولّد المستوى $-2x+4y+3z=0$ بأساس $\{(1,-1,2),(2,1,0)\}$ و $\dim=2$.` },
+      { id: 'assign-25', ch: 7, source: 'assignment', diff: 'سهل', type: 'written', q: '[Assign Q25] تحقق أن $S=\\{(4,3,2),(0,3,2),(0,0,2)\\}$ أساس لـ $\\mathbb{R}^3$ واكتب $u=(8,3,8)$ كتركيبة خطية منها.', hint: '$\\det=24\\neq 0$.', ans: String.raw`$u = 2v_1 - v_2 + 3v_3$.` },
+      { id: 'assign-26', ch: 7, source: 'assignment', diff: 'سهل', type: 'written', q: '[Assign Q26] أوجد بُعد الفضاء الجزئي للمصفوفات Skew-symmetric مقاس $3\\times 3$.', hint: 'القطر أصفار وباقي العناصر يحددها المثلث العلوي فقط.', ans: String.raw`$\dim(W)=\frac{3(3-1)}{2}=3$ (3 مصفوفات أساس).` },
+      { id: 'assign-27', ch: 7, source: 'assignment', diff: 'متوسط', type: 'written', q: '[Assign Q27] $W=\\{A\\in M_{3,3}: a_{11}+a_{22}=0,\\; a_{21}=a_{12},\\; a_{33}=0\\}$. هل Subspace؟ وما بُعده؟', hint: '9 مدخلات − 3 شروط مستقلة = 6.', ans: String.raw`نعم Subspace و $\dim(W)=6$.` },
+      { id: 'assign-28', ch: 7, source: 'assignment', diff: 'صعب', type: 'written', q: '[Assign Q28] للمصفوفة $5\\times 5$: $A=\\begin{pmatrix}1&-2&3&1&2\\\\2&-4&7&4&5\\\\-1&2&-2&1&0\\\\3&-6&8&5&6\\\\2&-4&6&2&4\\end{pmatrix}$ أوجد Rank, Nullity وأساسيات $N(A), \\operatorname{Row}(A), \\operatorname{Col}(A)$.', hint: 'حول إلى RREF: الـ pivots في الأعمدة 1, 3, 4, 5.', ans: String.raw`$\operatorname{rank}=4,\; \operatorname{nullity}=1$.<br/>$N(A)$ basis: $\{(2,1,0,0,0)^T\}$.<br/>$\operatorname{Col}(A)$ basis: الأعمدة الأصلية 1, 3, 4, 5.` },
+
+      // -------- GROUP B: HARD TEXTBOOK EXERCISES (14) --------
+      { id: 'tb-1', ch: 2, source: 'textbook', diff: 'متوسط', type: 'mcq', q: '[Ch2 Ex11] لو $A=\\begin{pmatrix}\\cos\\theta&\\sin\\theta\\\\\\sin\\theta&-\\cos\\theta\\end{pmatrix}$، فإن $A^{2019}=$:', options: ['$A$', '$I$', '$-I$', '$-A$'], ans: 0, exp: String.raw`بما أن $A^2=I$ فإن الأس الفردي $A^{2019}=A$.` },
+      { id: 'tb-2', ch: 2, source: 'textbook', diff: 'سهل', type: 'written', q: '[Ch2 Ex12] لو $X=\\begin{pmatrix}1&0\\\\2&-1\\end{pmatrix}$، أثبت أن $X^{2014}=I$.', hint: 'احسب $X^2$.', ans: String.raw`$X^2=I \implies X^{2014}=(X^2)^{1007}=I^{1007}=I$.` },
+      { id: 'tb-3', ch: 2, source: 'textbook', diff: 'صعب', type: 'written', q: '[Ch2 Ex15] لو $A=\\begin{pmatrix}4&-1\\\\-5&2\\end{pmatrix}, B^T=\\begin{pmatrix}-3&2\\\\0&1\\end{pmatrix}$، حل المعادلة $3A-2B^T+2X=B-X^T$.', hint: 'رتبها إلى $2X+X^T=B-3A+2B^T$ وحل كل عنصر.', ans: String.raw`$$2X+X^T=\begin{pmatrix}-21&7\\17&-3\end{pmatrix} \implies X=\begin{pmatrix}-7&-1\\9&-1\end{pmatrix}$$` },
+      { id: 'tb-4', ch: 3, source: 'textbook', diff: 'متوسط', type: 'mcq', q: '[Ch3 Ex3] عدد قيم $x$ الصحيحة التي تحقق $\\begin{vmatrix}5x+14&-2\\\\7x+8&x\\end{vmatrix}\\le 1$ هو:', options: ['$5$ قيم صحيحة', '$4$ قيم', '$6$ قيم', '$3$ قيم'], ans: 0, exp: String.raw`$(5x+3)(x+5)\le 0 \implies -5\le x\le -0.6 \implies x\in\{-5,-4,-3,-2,-1\}$.` },
+      { id: 'tb-5', ch: 3, source: 'textbook', diff: 'سهل', type: 'mcq', q: '[Ch3 Ex9] النظام $kx+(1-k)y=1,\\; (1-k)x+ky=3$ يكون غير متسق عند $k=$:', options: ['$1/2$', '$1$', '$-1/2$', '$0$'], ans: 0, exp: String.raw`$|A|=2k-1=0 \implies k=1/2$.` },
+      { id: 'tb-6', ch: 4, source: 'textbook', diff: 'صعب', type: 'written', q: '[Ch4 Ex3] لو $A=\\begin{pmatrix}3&1\\\\-5&-3\\end{pmatrix}, X=\\begin{pmatrix}1&1\\\\-1&-5\\end{pmatrix}$، أوجد $X^{-1}AX$ و $A^{25}$.', hint: '$X^{-1}AX=\\operatorname{diag}(2,-2)$.', ans: String.raw`$A^{25}=X\operatorname{diag}(2^{25},-2^{25})X^{-1}=2^{24}\begin{pmatrix}3&1\\-5&-3\end{pmatrix}=2^{24}A$.` },
+      { id: 'tb-7', ch: 4, source: 'textbook', diff: 'متوسط', type: 'mcq', q: '[Ch4 Ex9] قيم $k$ التي تجعل $A=\\begin{pmatrix}1&k&2\\\\-2&0&-k\\\\3&1&-4\\end{pmatrix}$ Singular:', options: ['$k=-1,\\; -4/3$', '$k=1,\\; 4/3$', '$k=-1,\\; 2$', '$k=0,\\; -1$'], ans: 0, exp: String.raw`$|A|=-(3k+4)(k+1)=0 \implies k=-1,-4/3$.` },
+      { id: 'tb-8', ch: 5, source: 'textbook', diff: 'سهل', type: 'mcq', q: '[Ch5 Ex3.1] حل النظام $\\frac{12}{x}-\\frac{12}{y}=7,\\; \\frac{3}{x}+\\frac{4}{y}=0$:', options: ['$x=3,\\; y=-4$', '$x=4,\\; y=-3$', '$x=-3,\\; y=4$', '$x=1/3,\\; y=-1/4$'], ans: 0, exp: String.raw`بالتعويض $A=1/x, B=1/y$: $A=1/3, B=-1/4 \implies x=3, y=-4$.` },
+      { id: 'tb-9', ch: 5, source: 'textbook', diff: 'متوسط', type: 'written', q: '[Ch5 Ex11.1] أوجد الكسور الجزئية: $\\frac{4x^2}{(x+1)^2(x-1)}=\\frac{A}{x-1}+\\frac{B}{x+1}+\\frac{C}{(x+1)^2}$.', hint: 'عوّض $x=1$ و $x=-1$ وقارن معامل $x^2$.', ans: String.raw`$A=1,\; B=3,\; C=-2$.` },
+      { id: 'tb-10', ch: 6, source: 'textbook', diff: 'صعب', type: 'written', q: '[Ch6 Ex5] استخدم Cayley-Hamilton لـ $A=\\begin{pmatrix}2&-1&1\\\\-1&2&-1\\\\1&-1&2\\end{pmatrix}$ لإيجاد $A^{-1}$ و $\\operatorname{adj}(A)$.', hint: 'المعادلة المميزة: $\\lambda^3-6\\lambda^2+9\\lambda-4=0$.', ans: String.raw`$$A^{-1}=\frac{1}{4}\begin{pmatrix}3&1&-1\\1&3&1\\-1&1&3\end{pmatrix},\quad \operatorname{adj}(A)=\begin{pmatrix}3&1&-1\\1&3&1\\-1&1&3\end{pmatrix}$$` },
+      { id: 'tb-11', ch: 6, source: 'textbook', diff: 'متوسط', type: 'written', q: '[Ch6 Ex7] أثبت أن $A=\\begin{pmatrix}1&-2&1\\\\0&1&4\\\\0&0&2\\end{pmatrix}$ غير قابلة للتقطير (NOT diagonalizable).', hint: 'احسب $\\operatorname{nullity}(A-I)$.', ans: String.raw`القيم الذاتية $1,1,2$. عند $\lambda=1$: $\operatorname{rank}(A-I)=2 \implies \operatorname{nullity}=1 < 2$ (الـ Geometric mult < Algebraic mult).` },
+      { id: 'tb-12', ch: 7, source: 'textbook', diff: 'متوسط', type: 'mcq', q: '[Ch7 Ex7.4] هل $V=\\mathbb{R}^+$ مع الجمع $x\\oplus y=xy$ والضرب $c\\odot x=x^c$ فضاء متجهي؟', options: ['نعم (المتجه الصفري هو $1$)', 'لا (مفيش متجه صفري)'], ans: 0, exp: String.raw`المتجه الصفري هو $1$ والمعكوس الجمعي لـ $x$ هو $1/x$ وكل الـ 10 مسلمات متحققة.` },
+      { id: 'tb-13', ch: 7, source: 'textbook', diff: 'متوسط', type: 'mcq', q: '[Ch7 Ex7.6] أي مجموعة من دول تعتبر Subspace من $M_{n,n}$؟', options: ['لا المصفوفات Singular ولا الـ Idempotent', 'المصفوفات Singular فقط', 'المصفوفات Idempotent فقط', 'الاتنين مع بعض'], ans: 0, exp: String.raw`Singular مش مغلقة تحت الجمع ($\\operatorname{diag}(1,0)+\\operatorname{diag}(0,1)=I$) و Idempotent مش مغلقة تحت الضرب القياسي ($(2I)^2=4I\\neq 2I$).` },
+      { id: 'tb-14', ch: 7, source: 'textbook', diff: 'صعب', type: 'written', q: '[Ch7 Ex7.14 Q65] للمصفوفة $4\\times 5$: $A=\\begin{pmatrix}-2&-5&8&0&-17\\\\1&3&-5&1&5\\\\3&11&-19&7&1\\\\1&7&-13&5&-3\\end{pmatrix}$ أوجد Rank, Nullity وأساس $N(A)$ وأي أعمدة تشكل أساس لـ $\\operatorname{Col}(A)$.', hint: 'الـ pivots في الأعمدة 1 و 2 و 4.', ans: String.raw`$\operatorname{rank}=3,\; \operatorname{nullity}=2$.<br/>$N(A)$ basis: $\{(-1,2,1,0,0)^T,(-1,-3,0,5,1)^T\}$.<br/>$\operatorname{Col}(A)$ basis: الأعمدة $\{a_1,a_2,a_4\}$.` },
+
+      // -------- GROUP C: RECURRING MIDTERM & FINAL IDEAS (16) --------
+      { id: 'exm-1', ch: 4, source: 'exams', diff: 'صعب', type: 'written', q: '[Midterm Fall 2023 Q1] إذا كان $A=\\begin{pmatrix}2&-1\\\\5&2\\end{pmatrix}, B=\\begin{pmatrix}0&-5\\\\2&1\\\\3&4\\end{pmatrix}, C=\\begin{pmatrix}3&-2\\\\1&0\\end{pmatrix}, D=\\begin{pmatrix}-1&-1&0\\\\3&2&-4\\end{pmatrix}$، حل $|C^2|X^T-2A^{-1}+3I+DB=0$.', hint: '$|C|=2 \implies |C^2|=4$ و $|A|=9$.', ans: String.raw`$$4X^T=\begin{pmatrix}-5/9&-34/9\\62/9&238/9\end{pmatrix} \implies X=\begin{pmatrix}-5/36&31/18\\-17/18&119/18\end{pmatrix}$$` },
+      { id: 'exm-2', ch: 4, source: 'exams', diff: 'متوسط', type: 'written', q: '[Midterm Fall 2023 Q2] أثبت أن: (a) $\\operatorname{adj}(AB)=\\operatorname{adj}(B)\\operatorname{adj}(A)$ (b) لو $A$ orthogonal فإن $|A|=\\pm 1$.', hint: 'لـ (b): $A^TA=I$.', ans: String.raw`(b) خذ المحدد للطرفين: $|A^T||A|=1 \implies |A|^2=1 \implies |A|=\pm 1$.` },
+      { id: 'exm-3', ch: 5, source: 'exams', diff: 'سهل', type: 'written', q: '[Midterm Fall 2023 Q3] اوزن المعادلة: $FeCl_2+Na_3PO_4 \\to Fe_3(PO_4)_2+NaCl$.', hint: 'ابدأ بعدد ذرات $Fe$ و $Na$.', ans: String.raw`$3FeCl_2 + 2Na_3PO_4 \to Fe_3(PO_4)_2 + 6NaCl$.` },
+      { id: 'exm-4', ch: 5, source: 'exams', diff: 'متوسط', type: 'written', q: '[Midterm Fall 2023 Q4] ناقش حلول النظام: $x+y-z=2,\\; x+2y+z=3,\\; x+y+(\\lambda^2-5)z=\\lambda$.', hint: 'اطرح $R_1$ من $R_3$.', ans: String.raw`$\lambda=2$: عدد لا نهائي | $\lambda=-2$: مفيش حل | غير ذلك: حل وحيد.` },
+      { id: 'exm-5', ch: 2, source: 'exams', diff: 'متوسط', type: 'mcq', q: '[Midterm Fall 2021 Q1] لو $A=\\begin{pmatrix}2&1\\\\5&2\\end{pmatrix}, C=\\begin{pmatrix}3&-2\\\\1&0\\end{pmatrix}$ فإن $\\operatorname{tr}(A-2C)+|C^2|=$:', options: ['$2$', '$4$', '$0$', '$-2$'], ans: 0, exp: String.raw`$\operatorname{tr}(A-2C)=4-6=-2$ و $|C^2|=2^2=4 \implies -2+4=2$.` },
+      { id: 'exm-6', ch: 5, source: 'exams', diff: 'متوسط', type: 'written', q: '[Midterm Fall 2021 Q2] ناقش قيم $a,b$ لـ: $3x-2y+z=b,\\; 5x-8y+9z=3,\\; 2x+y+az=-1$.', hint: 'اختزل الصفين 2 و 3.', ans: String.raw`حل وحيد لو $a\neq -3$؛ عدد لا نهائي لو $a=-3,\; b=\frac{1}{3}$؛ مفيش حل لو $a=-3,\; b\neq\frac{1}{3}$.` },
+      { id: 'exm-7', ch: 5, source: 'exams', diff: 'سهل', type: 'mcq', q: '[Midterm Fall 2021 Q3] قيم $\\lambda$ التي تعطي حلول غير صفرية لـ $(\\lambda-1)x+2y=0,\\; x+\\lambda y=0$:', options: ['$\\lambda=2, -1$', '$\\lambda=1, -2$', '$\\lambda=0, 1$', '$\\lambda=2, 1$'], ans: 0, exp: String.raw`$|A|=\lambda^2-\lambda-2=(\lambda-2)(\lambda+1)=0$.` },
+      { id: 'exm-8', ch: 5, source: 'exams', diff: 'متوسط', type: 'written', q: '[Midterm ANU 2022 Q1] حل النظام المتجانس: $x_1-x_3+2x_4=0,\\; -x_1+x_2+x_3-3x_4=0,\\; x_1+x_2-x_3+x_4=0,\\; 3x_1+2x_2-3x_3+4x_4=0$.', hint: 'في متغيرين حرين $x_3=s, x_4=t$.', ans: String.raw`الحل: $s(1,0,1,0)^T + t(-2,1,0,1)^T$.` },
+      { id: 'exm-9', ch: 5, source: 'exams', diff: 'صعب', type: 'written', q: '[Midterm ANU 2022 Q3] أوجد $A^{-1}$ بطريقة Gauss-Jordan لـ $A=\\begin{pmatrix}1&2&3\\\\2&-1&1\\\\3&6&-1\\end{pmatrix}$ وحل $Ax=(9,8,-3)^T$.', hint: 'احسب $A^{-1}(9,8,-3)^T$.', ans: String.raw`$$A^{-1}=\begin{pmatrix}-0.1&0.4&0.1\\0.1&-0.2&0.1\\0.3&0&-0.1\end{pmatrix},\quad x=\begin{pmatrix}2\\-1\\3\end{pmatrix}$$` },
+      { id: 'exm-10', ch: 3, source: 'exams', diff: 'متوسط', type: 'written', q: '[Midterm Nov 2019 M1 Q4] أوجد معادلة المستوى المار بالنقاط $(0,-1,0), (-1,3,2), (-2,0,1)$.', hint: 'فك محدد $3\\times 3$ يساوي صفر.', ans: String.raw`$$2x-3y+7z-3=0$$` },
+      { id: 'exm-11', ch: 6, source: 'exams', diff: 'صعب', type: 'written', q: '[Midterm Nov 2019 M2 Q2] استخدم Cayley-Hamilton لـ $A=\\begin{pmatrix}2&3&0\\\\1&0&4\\\\1&-1&2\\end{pmatrix}$ لحساب $A^3$ و $A^4$.', hint: '$\\lambda^3-4\\lambda^2+5\\lambda-14=0$.', ans: String.raw`$A^3=4A^2-5A+14I=\begin{pmatrix}32&9&48\\19&10&12\\7&9&4\end{pmatrix}$، و $A^4=11A^2-6A+56I$.` },
+      { id: 'exm-12', ch: 3, source: 'exams', diff: 'سهل', type: 'mcq', q: '[Midterm Nov 2020 M2 Q1] النقاط $(-1,-3), (0,-1), (1,1)$ تكون:', options: ['على استقامة واحدة (Collinear)', 'تكوّن مثلث مساحته 2', 'تكوّن مثلث مساحته 4', 'لا يمكن التحديد'], ans: 0, exp: String.raw`المحدد $=0$ إذن النقاط على استقامة واحدة.` },
+      { id: 'exm-13', ch: 5, source: 'exams', diff: 'سهل', type: 'mcq', q: '[Midterm Nov 2019/2020 T&F] في التشفير (Cryptogram)، لو $Q=AP$ فإن فك الشفرة $P=$:', options: ['$A^{-1}Q$', '$QA^{-1}$', '$A^TQ$', '$Q^{-1}A$'], ans: 0, exp: String.raw`نضرب من اليسار في $A^{-1}$: $P=A^{-1}Q$.` },
+      { id: 'exm-14', ch: 6, source: 'exams', diff: 'متوسط', type: 'written', q: '[Final Fall 2020 Q1] للمصفوفة $A=\\begin{pmatrix}4&-2&5\\\\0&1&3\\\\0&0&2\\end{pmatrix}$: أوجد القيم الذاتية، تحقق أن $v=(1,0,0)^T$ متجه ذاتي، وحل $Ax=(11,4,2)^T$.', hint: 'المصفوفة مثلثية علوية.', ans: String.raw`القيم الذاتية $4,1,2$؛ $Av=4v$؛ حل النظام بالتعويض العكسي: $(2,1,1)^T$.` },
+      { id: 'exm-15', ch: 7, source: 'exams', diff: 'صعب', type: 'written', q: '[Final Fall 2020 Q2&Q3] تحقق أن $S=\\{(2,1,3),(3,2,1),(1,2,3)\\}$ أساس لـ $\\mathbb{R}^3$ واكتب $(4,1,4)$ كتركيبة خطية منها، ثم أوجد أساس $N(B)$ لـ $B=\\begin{pmatrix}1&-2&5\\\\2&3&1\\\\3&8&-3\\end{pmatrix}$.', hint: '$\\det(S)=12\\neq 0$.', ans: String.raw`$(4,1,4)=2v_1+\frac{1}{4}v_2-\frac{3}{4}v_3$.<br/>$N(B)$ basis: $\{(-17,9,7)^T\}$.` },
+      { id: 'exm-16', ch: 6, source: 'exams', diff: 'متوسط', type: 'written', q: '[Final Fall 2019 Q1&Q3] لـ $B=\\begin{pmatrix}-3&4\\\\-5&6\\end{pmatrix}$ أوجد القيم والمتجهات الذاتية و $B^4$ باستخدام Cayley-Hamilton.', hint: '$\\lambda=1,2$.', ans: String.raw`$v_1=(1,1)^T, v_2=(4,5)^T$؛ $B^2-3B+2I=0 \implies B^4=15B-14I=\begin{pmatrix}-59&60\\-75&76\end{pmatrix}$.` },
+
+      // -------- GROUP D: 12 EXTRA ORIGINAL HIGH-YIELD QUESTIONS --------
+      { id: 'ext-1', ch: 3, source: 'extra', diff: 'متوسط', type: 'mcq', q: 'لو $A$ مصفوفة $3\\times 3$ و $|A|=2$، احسب $|A^3\\cdot (2A^T)^{-1}|$:', options: ['$1/2$', '$1$', '$2$', '$1/4$'], ans: 0, exp: String.raw`$|A|^3 / (2^3|A|) = 8 / 16 = 1/2$.` },
+      { id: 'ext-2', ch: 2, source: 'extra', diff: 'سهل', type: 'mcq', q: 'قيمة $\\operatorname{tr}(A^TA)$ لأي مصفوفة حقيقية $A$ هي دايماً:', options: ['مجموع مربعات كل عناصر $A$ ($\\ge 0$)', 'صفر دايماً', 'محدد $A$', 'سالب دايماً'], ans: 0, exp: String.raw`العنصر القطري $(i,i)$ في $A^TA$ هو مربع طول العمود $i$.` },
+      { id: 'ext-3', ch: 4, source: 'extra', diff: 'سهل', type: 'mcq', q: 'معكوس $(ABC)^{-1}$ يساوي:', options: ['$C^{-1}B^{-1}A^{-1}$', '$A^{-1}B^{-1}C^{-1}$', '$B^{-1}C^{-1}A^{-1}$', '$C^{-1}A^{-1}B^{-1}$'], ans: 0, exp: String.raw`نعكس الترتيب بالكامل.` },
+      { id: 'ext-4', ch: 7, source: 'extra', diff: 'سهل', type: 'mcq', q: 'إذا كانت $A$ مصفوفة $5\\times 7$ فإن أكبر قيمة ممكنة لـ $\\operatorname{rank}(A)$ هي:', options: ['$5$', '$7$', '$12$', '$2$'], ans: 0, exp: String.raw`$\operatorname{rank}(A)\le \min(m,n)=\min(5,7)=5$.` },
+      { id: 'ext-5', ch: 7, source: 'extra', diff: 'متوسط', type: 'mcq', q: 'بُعد الفضاء الجزئي $W=\\{p(x)\\in P_3: p(1)=0\\}$ هو:', options: ['$3$', '$4$', '$2$', '$1$'], ans: 0, exp: String.raw`$\dim(P_3)=4$ وشرط واحد مستقل $p(1)=0 \implies 4-1=3$.` },
+      { id: 'ext-6', ch: 6, source: 'extra', diff: 'سهل', type: 'mcq', q: 'مصفوفة $3\\times 3$ قيمها الذاتية $1, 3, x$ و $\\operatorname{tr}(A)=10$. إذن $x=$:', options: ['$6$', '$4$', '$7$', '$3$'], ans: 0, exp: String.raw`$1+3+x=10 \implies x=6$.` },
+      { id: 'ext-7', ch: 7, source: 'extra', diff: 'سهل', type: 'mcq', q: 'هل يمكن لـ 4 متجهات في $\\mathbb{R}^3$ أن تكون مستقلة خطياً (LI)؟', options: ['لا أبداً (دايماً LD)', 'نعم أحياناً', 'نعم دايماً'], ans: 0, exp: String.raw`عدد المتجهات أكبر من البُعد ($4>3$) إذن LD.` },
+      { id: 'ext-8', ch: 5, source: 'extra', diff: 'سهل', type: 'mcq', q: 'لنظام خطي متجانس من 3 معادلات في 5 مجاهيل، أقل عدد ممكن من المتغيرات الحرة هو:', options: ['$2$', '$3$', '$0$', '$1$'], ans: 0, exp: String.raw`$\operatorname{rank}\le 3 \implies \operatorname{nullity}=5-\operatorname{rank}\ge 2$.` },
+      { id: 'ext-9', ch: 6, source: 'extra', diff: 'متوسط', type: 'written', q: 'أثبت أن $\\lambda$ قيمة ذاتية لـ $A \\iff \\lambda$ قيمة ذاتية لـ $A^T$.', hint: 'استخدم $|B^T|=|B|$.', ans: String.raw`$|A^T-\lambda I|=|(A-\lambda I)^T|=|A-\lambda I|=0$. إذن نفس المعادلة المميزة ونفس القيم الذاتية!` },
+      { id: 'ext-10', ch: 7, source: 'extra', diff: 'صعب', type: 'written', q: 'أوجد Basis و Dimension لـ $W=\\{p(x)\\in P_3: p(0)=p(1)=0\\}$.', hint: 'أي كثيرة حدود تنعدم عند 0 و 1 بتقبل القسمة على $x(x-1)$.', ans: String.raw`$p(x)=x(x-1)(ax+b) \implies$ الأساس $\{x(x-1),\; x^2(x-1)\}$ و $\dim(W)=2$.` },
+      { id: 'ext-11', ch: 6, source: 'extra', diff: 'صعب', type: 'written', q: 'إذا كان $A$ يحقق $A^2=A$، أثبت أن القيم الذاتية الممكنة فقط $0$ أو $1$.', hint: 'عوّض $AX=\\lambda X$ في $A^2X=AX$.', ans: String.raw`$\lambda^2 X = \lambda X \implies (\lambda^2-\lambda)X=0$. وبما أن $X\neq 0$: $\lambda(\lambda-1)=0 \implies \lambda=0$ أو $1$.` },
+      { id: 'ext-12', ch: 7, source: 'extra', diff: 'متوسط', type: 'written', q: 'أثبت أن $\\operatorname{Row}(A)$ و $N(A)$ أبعادهم مجموعها $n$ لأي مصفوفة $m\\times n$.', hint: 'استخدم تعريف الـ Rank–Nullity.', ans: String.raw`$\dim(\operatorname{Row}(A))=\operatorname{rank}(A)$ و $\dim(N(A))=\operatorname{nullity}(A)$. وحسب نظرية Rank–Nullity مجموعهم $=n$.` },
+
+      // -------- EXAM 1: متوسط (60 marks) --------
+      { id: 'e1-q1', ch: 3, source: 'exam1', marks: 4, diff: 'متوسط', type: 'mcq', q: 'لو $A, B$ مصفوفتان $3\\times 3$ و $|A|=2, |B|=4$، احسب $|2A^TB^{-1}|$:', options: ['$4$', '$8$', '$2$', '$16$'], ans: 0, exp: String.raw`$2^3 \cdot 2 / 4 = 8 \cdot 0.5 = 4$.` },
+      { id: 'e1-q2', ch: 5, source: 'exam1', marks: 4, diff: 'سهل', type: 'mcq', q: 'صح أم غلط: أي نظام خطي متجانس ($Ax=0$) دايماً Consistent.', options: ['صح', 'غلط'], ans: 0, exp: String.raw`الحل الصفري دايماً موجود.` },
+      { id: 'e1-q3', ch: 6, source: 'exam1', marks: 4, diff: 'سهل', type: 'mcq', q: 'القيم الذاتية لـ $A=\\begin{pmatrix}2&5\\\\0&4\\end{pmatrix}$ هي $2, 4$. احسب $\\operatorname{tr}(A^{-1})$:', options: ['$3/4$', '$6$', '$1/6$', '$1/8$'], ans: 0, exp: String.raw`$\operatorname{tr}(A^{-1})=\frac{1}{2}+\frac{1}{4}=\frac{3}{4}$.` },
+      { id: 'e1-q4', ch: 7, source: 'exam1', marks: 4, diff: 'سهل', type: 'mcq', q: 'ما قيمة $\\dim(\\text{Sym}_2)$ (المصفوفات $2\\times 2$ المتماثلة)؟', options: ['$3$', '$4$', '$2$', '$1$'], ans: 0, exp: String.raw`$2(3)/2 = 3$.` },
+      { id: 'e1-q5', ch: 2, source: 'exam1', marks: 7, diff: 'متوسط', type: 'written', q: 'حلل $A=\\begin{pmatrix}4&2&-2\\\\6&0&4\\\\2&-4&8\\end{pmatrix}$ إلى $P+Q$ (متماثلة + ملتوية) واحسب $\\operatorname{tr}(P)$.', hint: '$P=\\frac{1}{2}(A+A^T)$.', ans: String.raw`$P=\begin{pmatrix}4&4&0\\4&0&0\\0&0&8\end{pmatrix}, Q=\begin{pmatrix}0&-2&-2\\2&0&4\\2&-4&0\end{pmatrix}, \operatorname{tr}(P)=12$.` },
+      { id: 'e1-q6', ch: 3, source: 'exam1', marks: 7, diff: 'سهل', type: 'written', q: 'احسب مساحة المثلث $(0,0), (4,2), (1,5)$ باستخدام المحددات.', hint: 'المساحة $=\\frac{1}{2}|\\det|$.', ans: String.raw`$\frac{1}{2}|20-2|=9$.` },
+      { id: 'e1-q7', ch: 5, source: 'exam1', marks: 8, diff: 'متوسط', type: 'written', q: 'ناقش حلول النظام: $x+y+z=3,\\; x+2y+2z=5,\\; x+2y+(k-1)z=m$.', hint: 'اطرح $R_2$ من $R_3$.', ans: String.raw`الصف الأخير $(0,0,k-3 \mid m-5)$: وحيد ($k\neq 3$)، لا نهائي ($k=3, m=5$)، مفيش حل ($k=3, m\neq 5$).` },
+      { id: 'e1-q8', ch: 6, source: 'exam1', marks: 8, diff: 'متوسط', type: 'written', q: 'أوجد القيم والمتجهات الذاتية لـ $A=\\begin{pmatrix}5&2\\\\2&2\\end{pmatrix}$ وتحقق من $\\operatorname{tr}$ و $|A|$.', hint: '$\\lambda^2-7\\lambda+6=0$.', ans: String.raw`$\lambda=6: v_1=(2,1)^T$؛ $\lambda=1: v_2=(1,-2)^T$. $\operatorname{tr}=7$ و $|A|=6$.` },
+      { id: 'e1-q9', ch: 7, source: 'exam1', marks: 7, diff: 'متوسط', type: 'written', q: 'أثبت أن $S=\\{(1,0,2),(0,1,-1),(1,1,0)\\}$ أساس لـ $\\mathbb{R}^3$ واكتب $(3,1,4)$ كتركيبة خطية منها.', hint: '$\\det=-1\\neq 0$.', ans: String.raw`$(3,1,4)=2v_1+0v_2+1v_3$.` },
+      { id: 'e1-q10', ch: 7, source: 'exam1', marks: 7, diff: 'متوسط', type: 'written', q: 'أوجد Rank, Nullity وأساس $N(A)$ للمصفوفة $A=\\begin{pmatrix}1&2&-1&3\\\\2&4&-1&8\\\\-1&-2&2&-1\\end{pmatrix}$.', hint: 'حول إلى RREF.', ans: String.raw`$\operatorname{rank}=2,\; \operatorname{nullity}=2$.<br/>$N(A)$ basis: $\{(-2,1,0,0)^T,(-5,0,-2,1)^T\}$.` },
+
+      // -------- EXAM 2: صعب (60 marks) --------
+      { id: 'e2-q1', ch: 4, source: 'exam2', marks: 4, diff: 'صعب', type: 'mcq', q: 'مصفوفتان $3\\times 3$ و $|A|=3, |B|=-2$. احسب $|2A^{-1}\\operatorname{adj}(B^T)|$:', options: ['$32/3$', '$16/3$', '$-32/3$', '$8/3$'], ans: 0, exp: String.raw`$2^3 \cdot \frac{1}{3} \cdot (-2)^2 = 8 \cdot \frac{4}{3} = \frac{32}{3}$.` },
+      { id: 'e2-q2', ch: 7, source: 'exam2', marks: 4, diff: 'متوسط', type: 'mcq', q: 'قيم $k$ التي تجعل $\\{(k,1,0),(1,k,0),(0,1,k)\\}$ LD:', options: ['$0, 1, -1$', '$1, -1$ فقط', '$0$ فقط', '$2, -2$'], ans: 0, exp: String.raw`$|A|=k(k^2-1)=0 \implies k=0,\pm 1$.` },
+      { id: 'e2-q3', ch: 7, source: 'exam2', marks: 4, diff: 'سهل', type: 'mcq', q: 'أي مجموعة في $M_{2,2}$ ليست Subspace؟', options: ['$\\{A: |A|=0\\}$', '$\\{A: \\operatorname{tr}(A)=0\\}$', '$\\{A: A=A^T\\}$', 'المصفوفات العلوية'], ans: 0, exp: String.raw`غير مغلقة تحت الجمع.` },
+      { id: 'e2-q4', ch: 6, source: 'exam2', marks: 4, diff: 'متوسط', type: 'mcq', q: 'لو القيم الذاتية لـ $A$ هي $1, 2, 4$ فإن القيم الذاتية لـ $A^{-1}$ هي:', options: ['$1, 1/2, 1/4$', '$-1, -2, -4$', '$1, 4, 16$', '$1, 2, 4$'], ans: 0, exp: String.raw`نقلب القيم الذاتية.` },
+      { id: 'e2-q5', ch: 4, source: 'exam2', marks: 7, diff: 'صعب', type: 'written', q: 'لو $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}, B=\\begin{pmatrix}2&0\\\\-1&3\\end{pmatrix}$، حل $|2A|X^T-4A^{-1}+B^2=I_2$.', hint: '$|2A|=4(-2)=-8$.', ans: String.raw`$$-8X^T=\begin{pmatrix}-11&4\\11&-10\end{pmatrix} \implies X=\frac{1}{8}\begin{pmatrix}11&-11\\-4&10\end{pmatrix}$$` },
+      { id: 'e2-q6', ch: 5, source: 'exam2', marks: 7, diff: 'متوسط', type: 'written', q: 'اوزن المعادلة: $C_2H_6+O_2 \\to CO_2+H_2O$ باستخدام حذف جاوس.', hint: 'ساوِ ذرات الكربون والهيدروجين والأكسجين.', ans: String.raw`$2C_2H_6 + 7O_2 \to 4CO_2 + 6H_2O$.` },
+      { id: 'e2-q7', ch: 6, source: 'exam2', marks: 8, diff: 'صعب', type: 'written', q: 'استخدم Cayley-Hamilton لـ $A=\\begin{pmatrix}1&0&2\\\\0&-1&1\\\\0&1&0\\end{pmatrix}$ لحساب $A^{-1}$ و $A^4$.', hint: '$\\lambda^3-2\\lambda+1=0$.', ans: String.raw`$A^{-1}=-A^2+2I=\begin{pmatrix}1&-2&-2\\0&0&1\\0&1&1\end{pmatrix}$ و $A^4=2A^2-A$.` },
+      { id: 'e2-q8', ch: 7, source: 'exam2', marks: 7, diff: 'متوسط', type: 'written', q: 'أثبت أن $W=\\{A\\in M_{3,3}: \\operatorname{tr}(A)=0,\\; A=A^T\\}$ Subspace وأوجد $\\dim(W)$.', hint: '$\\dim(\\text{Sym}_3)=6$ وشرط واحد $\\operatorname{tr}=0$.', ans: String.raw`نعم Subspace و $\dim(W)=6-1=5$.` },
+      { id: 'e2-q9', ch: 7, source: 'exam2', marks: 8, diff: 'متوسط', type: 'written', q: 'أثبت أن $S=\\{1+x,\\; x+x^2,\\; 1+2x+x^2,\\; x^2-1\\}$ في $P_2$ LD وأوجد علاقة صريحة.', hint: 'اجمع أول متجهين.', ans: String.raw`$v_1 + v_2 - v_3 = 0 \implies v_3 = v_1 + v_2$.` },
+      { id: 'e2-q10', ch: 7, source: 'exam2', marks: 7, diff: 'صعب', type: 'written', q: 'أوجد Rank, Nullity وأساس $N(A)$ لـ $A=\\begin{pmatrix}1&2&1&3&1\\\\2&4&3&8&3\\\\0&0&1&2&1\\\\-1&-2&-2&-5&-2\\end{pmatrix}$.', hint: 'الـ pivots في الأعمدة 1 و 3.', ans: String.raw`$\operatorname{rank}=2,\; \operatorname{nullity}=3$.<br/>$N(A)$ basis: $\{(-2,1,0,0,0)^T,(-1,0,-2,1,0)^T,(0,0,-1,0,1)^T\}$.` },
+
+      // -------- EXAM 3: صعب أوي / Boss Level (60 marks) --------
+      { id: 'e3-q1', ch: 4, source: 'exam3', marks: 4, diff: 'صعب أوي', type: 'mcq', q: 'مصفوفة $4\\times 4$ ومحددها $|A|=2$. احسب $|\\operatorname{adj}(2\\operatorname{adj}(A))|$:', options: ['$2^{21}$', '$2^{15}$', '$2^{12}$', '$2^{18}$'], ans: 0, exp: String.raw`$|\operatorname{adj}A|=2^3=8$; $|2\operatorname{adj}A|=16\cdot 8=2^7$; $|\operatorname{adj}(\cdot)|=(2^7)^3=2^{21}$.` },
+      { id: 'e3-q2', ch: 4, source: 'exam3', marks: 4, diff: 'متوسط', type: 'mcq', q: 'أي عبارة صحيحة؟', options: ['Skew-symmetric من رتبة فردية دايماً Singular', 'كل Skew-symmetric دايماً Singular', 'إذا $A^2=A$ فإن $|A|=2$', '$|A+B|=|A|+|B|$'], ans: 0, exp: String.raw`$|A|=(-1)^n|A|$, فلو $n$ فردي $|A|=-|A|\implies |A|=0$.` },
+      { id: 'e3-q3', ch: 7, source: 'exam3', marks: 4, diff: 'سهل', type: 'mcq', q: 'مصفوفة $5\\times 7$ بـ Rank=4. احسب $\\dim(\\operatorname{Row}(A))+\\dim(N(A))$:', options: ['$7$', '$5$', '$4$', '$12$'], ans: 0, exp: String.raw`حسب Rank–Nullity المجموع دايماً يساوي عدد الأعمدة ($n=7$).` },
+      { id: 'e3-q4', ch: 6, source: 'exam3', marks: 6, diff: 'صعب أوي', type: 'written', q: 'أثبت أن لأي مصفوفة متعامدة $B$ ($B^TB=I$) محددها $|B|=-1$، فإن $\\lambda=-1$ قيمة ذاتية لها.', hint: 'احسب $|B+I|$ باستخدام $I=B^TB$.', ans: String.raw`$|B+I|=|B+B^TB|=|B||I+B^T|=-|I+B| \implies |B+I|=0 \implies \lambda=-1$.` },
+      { id: 'e3-q5', ch: 3, source: 'exam3', marks: 6, diff: 'متوسط', type: 'written', q: 'لو $\\begin{vmatrix}x+1/x&2\\\\2&x+1/x\\end{vmatrix}=21$، أوجد $x^3+1/x^3$.', hint: '$(x+1/x)^2=25$.', ans: String.raw`$x+1/x=\pm 5 \implies x^3+1/x^3=(x+1/x)^3-3(x+1/x)=\pm 110$.` },
+      { id: 'e3-q6', ch: 5, source: 'exam3', marks: 7, diff: 'صعب أوي', type: 'written', q: 'ناقش جميع حالات $(a,b)$ للنظام: $x+y+z=1,\\; x+ay+z=b,\\; x+y+a^2z=b^2$.', hint: 'الصف 2: $(0,a-1,0|b-1)$؛ الصف 3: $(0,0,a^2-1|b^2-1)$.', ans: String.raw`وحيد: $a\neq\pm 1$ | $a=1,b=1$: لا نهائي (2 free) | $a=1,b\neq 1$: مفيش حل | $a=-1,b=\pm 1$: لا نهائي (1 free) | $a=-1,b\neq\pm 1$: مفيش حل.` },
+      { id: 'e3-q7', ch: 6, source: 'exam3', marks: 7, diff: 'متوسط', type: 'written', q: 'تحقق أن $A=\\begin{pmatrix}2&1&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}$ ليست Diagonalizable بينما $B=\\begin{pmatrix}2&0&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}$ Diagonalizable.', hint: 'قارن $\\operatorname{nullity}(A-2I)$ مع $\\operatorname{nullity}(B-2I)$.', ans: String.raw`عند $\lambda=2$: $\operatorname{nullity}(A-2I)=1<2$ (غير قابلة للتقطير) بينما $\operatorname{nullity}(B-2I)=2$ (قابلة للتقطير).` },
+      { id: 'e3-q8', ch: 6, source: 'exam3', marks: 8, diff: 'صعب أوي', type: 'written', q: 'قطّر $A=\\begin{pmatrix}1&3\\\\2&2\\end{pmatrix}$ وأوجد $A^{10}$ و $\\operatorname{tr}(e^A)$.', hint: '$\\lambda=4,-1$.', ans: String.raw`$P=\begin{pmatrix}1&3\\1&-2\end{pmatrix},\; A^{10}=\frac{1}{5}\begin{pmatrix}2\cdot 4^{10}+3&3\cdot 4^{10}-3\\2\cdot 4^{10}-2&3\cdot 4^{10}+2\end{pmatrix},\; \operatorname{tr}(e^A)=e^4+e^{-1}$.` },
+      { id: 'e3-q9', ch: 7, source: 'exam3', marks: 7, diff: 'صعب أوي', type: 'written', q: 'أثبت أن $\\mathbb{R}^2$ مع $(x_1,y_1)\\oplus(x_2,y_2)=(x_1+x_2+1, y_1+y_2-2)$ و $c\\odot(x,y)=(cx+c-1,cy-2c+2)$ فضاء متجهي وأوجد المتجه الصفري.', hint: 'ساوِ $(x,y)\\oplus(z_1,z_2)=(x,y)$.', ans: String.raw`المتجه الصفري هو $(-1,2)$، والمعكوس الجمعي لـ $(x,y)$ هو $(-x-2,-y+4)$.` },
+      { id: 'e3-q10', ch: 7, source: 'exam3', marks: 7, diff: 'صعب', type: 'written', q: 'أثبت أن $W=\\{p(x)\\in P_3: p(1)=p(-1)\\text{ و }p\'(0)=0\\}$ Subspace وأوجد Basis و Dimension.', hint: '$a_1+a_3=0$ و $a_1=0$.', ans: String.raw`$a_1=a_3=0 \implies p(x)=a_0+a_2x^2$. الأساس $\{1,x^2\}$ و $\dim(W)=2$.` }
+    ];
+
+    /* ================================================================
+       5. STATS CALCULATION
+       ================================================================ */
+    function computeStats(filterFn = null) {
+      const list = filterFn ? QUESTIONS.filter(filterFn) : QUESTIONS;
+      let correct = 0, wrong = 0, flagged = 0;
+      list.forEach(q => {
+        const p = state.progress[q.id];
+        if (p) {
+          if (p.status === 'correct') correct++;
+          else if (p.status === 'wrong') wrong++;
+        }
+        if (state.flags[q.id]) flagged++;
+      });
+      const solved = correct + wrong;
+      const total = list.length;
+      const pct = total ? Math.round((solved / total) * 100) : 0;
+      const acc = solved ? Math.round((correct / solved) * 100) : 0;
+      return { total, solved, correct, wrong, flagged, pct, acc };
+    }
+
+    function updateTopStats() {
+      const s = computeStats();
+      document.getElementById('stat-solved').textContent = `${s.solved}/${s.total}`;
+      document.getElementById('stat-pct').textContent = `${s.pct}%`;
+      document.getElementById('stat-correct').textContent = s.correct;
+      document.getElementById('stat-wrong').textContent = s.wrong;
+      document.getElementById('stat-acc').textContent = `${s.acc}%`;
+      document.getElementById('stat-flagged').textContent = s.flagged;
+      document.getElementById('stat-bar').style.width = `${s.pct}%`;
+    }
+
+    /* ================================================================
+       6. QUESTION CARD BUILDER
+       ================================================================ */
+    const SOURCE_LABELS = {
+      chapter: { label: 'فهم الشابتر', cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300' },
+      assignment: { label: 'الأسايمنت', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300' },
+      textbook: { label: 'الكتاب', cls: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300' },
+      exams: { label: 'ميدات وفاينل', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' },
+      extra: { label: 'إضافي', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' },
+      exam1: { label: 'امتحان متوقع 1', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' },
+      exam2: { label: 'امتحان متوقع 2', cls: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300' },
+      exam3: { label: 'امتحان متوقع 3', cls: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' }
+    };
+
+    const DIFF_CLS = {
+      'سهل': 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+      'متوسط': 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+      'صعب': 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+      'صعب أوي': 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+    };
+
+    function createQuestionCardHTML(q, opts = {}) {
+      const p = state.progress[q.id];
+      const isFlagged = !!state.flags[q.id];
+      const src = SOURCE_LABELS[q.source] || { label: q.source, cls: 'bg-slate-100 text-slate-700' };
+      const borderCls = p
+        ? (p.status === 'correct' ? 'border-emerald-400 dark:border-emerald-600' : 'border-rose-400 dark:border-rose-600')
+        : 'border-slate-200 dark:border-slate-800';
+      const noteVal = state.notes[q.id] || '';
+      const forceOpen = !!opts.expandAll;
+
+      let bodyHTML = '';
+      if (q.type === 'mcq') {
+        const answered = !!p;
+        bodyHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" data-mcq-group="${q.id}">
+            ${q.options.map((opt, idx) => {
+              let btnCls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400';
+              if (answered) {
+                if (idx === q.ans) btnCls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold';
+                else if (p.chosen === idx) btnCls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200';
+                else btnCls = 'border-slate-200 dark:border-slate-800 opacity-60';
+              }
+              return `<button type="button" data-action="answer-mcq" data-qid="${q.id}" data-idx="${idx}"
+                class="text-right p-3 rounded-xl border text-xs sm:text-sm transition ${btnCls}">
+                <span class="font-bold ml-1.5">${String.fromCharCode(65 + idx)}.</span> ${opt}
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="mt-3 ${answered || forceOpen ? '' : 'hidden'} p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed" data-exp="${q.id}">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300 mb-1">💡 الشرح والحل:</div>
+            <div>${q.exp || ''}</div>
+            ${answered ? `<button type="button" data-action="retry" data-qid="${q.id}" class="mt-2 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-100">↺ أعد المحاولة</button>` : ''}
+          </div>
+        `;
+      } else {
+        bodyHTML = `
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            ${q.hint ? `<button type="button" data-action="toggle-hint" data-qid="${q.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 transition">💡 تلميح</button>` : ''}
+            <button type="button" data-action="toggle-note" data-qid="${q.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">📝 مسودة الحل</button>
+            <button type="button" data-action="toggle-sol" data-qid="${q.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">👁️ عرض الإجابة النموذجية</button>
+          </div>
+          ${q.hint ? `<div data-hint="${q.id}" class="hidden mt-2.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200"><strong>تلميح:</strong> ${q.hint}</div>` : ''}
+          <div data-note-box="${q.id}" class="hidden mt-2.5">
+            <textarea data-note-input="${q.id}" rows="3" placeholder="اكتب خطوات حلك هنا — بتتحفظ تلقائي..." class="w-full p-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">${noteVal.replace(/</g, '&lt;')}</textarea>
+          </div>
+          <div data-sol="${q.id}" class="${forceOpen ? '' : 'hidden'} mt-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm leading-relaxed">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300 mb-1.5">✅ الإجابة النموذجية بالخطوات:</div>
+            <div class="overflow-x-auto">${q.ans}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">قيّم حلك:</span>
+            <button type="button" data-action="self-grade" data-qid="${q.id}" data-status="correct"
+              class="px-3 py-1 rounded-lg text-xs font-bold border transition ${p && p.status==='correct' ? 'bg-emerald-600 text-white border-emerald-600' : 'border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'}">
+              ✅ حليت السؤال صح
+            </button>
+            <button type="button" data-action="self-grade" data-qid="${q.id}" data-status="wrong"
+              class="px-3 py-1 rounded-lg text-xs font-bold border transition ${p && p.status==='wrong' ? 'bg-rose-600 text-white border-rose-600' : 'border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50'}">
+              ❌ حليت السؤال غلط
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <article id="card-${q.id}" class="bg-white dark:bg-slate-900 rounded-2xl border-2 ${borderCls} p-4 sm:p-5 shadow-sm transition">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono" dir="ltr">${q.id}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">Ch ${q.ch}</span>
+              <span class="px-2 py-0.5 rounded-md ${src.cls}">${src.label}</span>
+              <span class="px-2 py-0.5 rounded-md border ${DIFF_CLS[q.diff] || ''}">${q.diff}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${q.type === 'mcq' ? 'اختياري' : 'خطوات'}</span>
+              ${q.marks ? `<span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white">${q.marks} درجات</span>` : ''}
+            </div>
+            <button type="button" data-action="toggle-flag" data-qid="${q.id}" class="text-lg leading-none p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isFlagged ? 'opacity-100' : 'opacity-40 hover:opacity-80'}" title="علّم للمراجعة">
+              ${isFlagged ? '⭐' : '☆'}
+            </button>
+          </div>
+          <div class="text-sm sm:text-[15px] font-semibold leading-relaxed text-slate-800 dark:text-slate-100">${q.q}</div>
+          ${bodyHTML}
+        </article>
+      `;
+    }
+
+    /* ================================================================
+       7. RENDER DASHBOARD
+       ================================================================ */
+    function renderDashboard() {
+      const container = document.getElementById('tab-dashboard');
+      const totalS = computeStats();
+
+      // Find lowest accuracy chapter (with at least 1 attempt, else first unsolved)
+      let worstCh = null;
+      const chStats = CHAPTERS.map(ch => {
+        const st = computeStats(q => q.ch === ch.id);
+        return { ch, st };
+      });
+      const attempted = chStats.filter(x => x.st.solved > 0);
+      if (attempted.length > 0) {
+        attempted.sort((a, b) => a.st.acc - b.st.acc);
+        worstCh = attempted[0];
+      }
+
+      const sources = [
+        { key: 'chapter', name: 'فهم الشباتر' },
+        { key: 'assignment', name: 'الأسايمنت (28 سؤال)' },
+        { key: 'textbook', name: 'أسئلة الكتاب الصعبة' },
+        { key: 'exams', name: 'الميدات والفاينل' },
+        { key: 'extra', name: 'أسئلة إضافية' },
+        { key: ['exam1','exam2','exam3'], name: 'الامتحانات المتوقعة' }
+      ];
+
+      container.innerHTML = `
+        <!-- Hero Card -->
+        <div class="rounded-3xl bg-gradient-to-l from-indigo-600 via-violet-600 to-slate-900 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div class="relative z-10 max-w-3xl space-y-3">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">Linear Algebra (02-24-00101) • FCDS Alexandria</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">أهلاً يا بطل! جاهز تقفل الجبر الخطي؟ 🚀</h2>
+            <p class="text-sm sm:text-base text-indigo-100 leading-relaxed">
+              كل الشرح المبسط، الأمثلة المحلولة، <strong>الـ 28 سؤال كاملين من الأسايمنت</strong>، أفكار الميدات والفاينل، و 3 امتحانات متوقعة (60 درجة لكل امتحان) في مكان واحد.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button type="button" onclick="switchTab('chapters')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow">📚 ابدأ شرح الشباتر</button>
+              <button type="button" onclick="switchTab('exams')" class="px-4 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/30 text-white font-bold text-sm transition">🎯 الامتحانات المتوقعة</button>
+              <button type="button" onclick="switchTab('mistakes')" class="px-4 py-2.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white font-bold text-sm transition">⭐ مراجعة غلطاتي (${totalS.wrong + totalS.flagged})</button>
+            </div>
+            <p class="text-[11px] text-indigo-200/80 pt-2">📌 ملاحظة: الشابتر 8 (Linear Transformations) ملغي ومستبعد بالكامل — التركيز على Ch 1 إلى Ch 7.</p>
+          </div>
+        </div>
+
+        ${worstCh && worstCh.st.acc < 80 ? `
+        <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm">
+            <span class="font-bold text-amber-800 dark:text-amber-300">⚠️ نقاط محتاجة مراجعة:</span>
+            <span class="text-amber-900 dark:text-amber-100">أقل نسبة دقة عندك حالياً في <strong>${worstCh.ch.code}: ${worstCh.ch.arTitle}</strong> (${worstCh.st.acc}%).</span>
+          </div>
+          <button type="button" onclick="openChapter(${worstCh.ch.id})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs">راجع الشابتر دلوقتي</button>
+        </div>` : ''}
+
+        <!-- Chapters 1-7 Grid -->
+        <div>
+          <h3 class="text-lg font-extrabold mb-3">📊 تقدمك في الشباتر (1–7)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            ${chStats.map(({ ch, st }) => `
+              <button type="button" onclick="openChapter(${ch.id})" class="text-right bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 rounded-2xl p-4 shadow-sm transition space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">${ch.code}</span>
+                  <span class="text-xs font-bold text-slate-500">${st.solved}/${st.total} (${st.pct}%)</span>
+                </div>
+                <div>
+                  <div class="font-bold text-sm text-slate-800 dark:text-slate-100">${ch.arTitle}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400" dir="ltr">${ch.title}</div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-500 rounded-full" style="width:${st.pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-semibold">
+                  <span class="text-emerald-600 dark:text-emerald-400">صح: ${st.correct}</span>
+                  <span class="text-rose-600 dark:text-rose-400">غلط: ${st.wrong}</span>
+                  <span class="text-sky-600 dark:text-sky-400">الدقة: ${st.acc}%</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Source Breakdown -->
+        <div>
+          <h3 class="text-lg font-extrabold mb-3">🗂️ التقدم حسب المصدر</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${sources.map(src => {
+              const st = computeStats(q => Array.isArray(src.key) ? src.key.includes(q.source) : q.source === src.key);
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-2">
+                  <div class="flex items-center justify-between text-sm font-bold">
+                    <span>${src.name}</span>
+                    <span class="text-indigo-600 dark:text-indigo-400">${st.solved}/${st.total}</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-l from-indigo-500 to-emerald-500 rounded-full" style="width:${st.pct}%"></div>
+                  </div>
+                  <div class="text-[11px] text-slate-500 flex justify-between">
+                    <span>✅ ${st.correct} • ❌ ${st.wrong}</span>
+                    <span>الدقة: ${st.acc}%</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      renderMath(container);
+    }
+
+    /* ================================================================
+       8. RENDER CHAPTERS VIEW
+       ================================================================ */
+    function openChapter(id) {
+      state.activeChapter = id;
+      switchTab('chapters');
+    }
+
+    function renderChapters() {
+      const container = document.getElementById('tab-chapters');
+      const ch = CHAPTERS.find(c => c.id === state.activeChapter) || CHAPTERS[0];
+      const chQs = QUESTIONS.filter(q => q.ch === ch.id && q.source === 'chapter');
+      const isDetailed = state.explanationMode !== 'brief';
+      const activeExplanation = isDetailed ? ch.detailedExplanation : ch.explanation;
+      const activeTrap = isDetailed ? ch.detailedTrap : ch.trap;
+      const activeExamples = isDetailed ? ch.detailedExamples : ch.examples;
+
+      container.innerHTML = `
+        <!-- Pills -->
+        <div class="flex flex-wrap gap-2">
+          ${CHAPTERS.map(c => {
+            const st = computeStats(q => q.ch === c.id && q.source === 'chapter');
+            const active = c.id === ch.id;
+            return `<button type="button" onclick="state.activeChapter=${c.id}; renderChapters();"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">
+              ${c.code} <span class="opacity-80 text-[11px]">(${st.pct}%)</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <!-- Chapter Content -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">${ch.code}</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-2">${ch.arTitle}</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" dir="ltr">${ch.title}</p>
+            </div>
+
+            <!-- Explanation Mode Segmented Toggle -->
+            <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+              <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="اختر طريقة الشرح">
+                <button type="button" data-action="set-exp-mode" data-mode="detailed" title="للمذاكرة من الصفر"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${isDetailed ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70'}">
+                  📖 شرح مفصل
+                </button>
+                <button type="button" data-action="set-exp-mode" data-mode="brief" title="للمراجعة السريعة"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${!isDetailed ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70'}">
+                  ⚡ شرح مختصر
+                </button>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg ${isDetailed ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">
+                ${isDetailed ? 'وضع الشرح المفصل — شرح كامل خطوة بخطوة لو بتذاكر الشابتر من الصفر' : 'وضع الشرح المختصر — ملخص سريع للتذكير والمراجعة قبل الحل'}
+              </span>
+            </div>
+          </div>
+
+          <div class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
+            ${activeExplanation}
+          </div>
+
+          <!-- Trap Warning -->
+          <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-r-4 border-rose-500 p-4 text-xs sm:text-sm text-rose-900 dark:text-rose-200">
+            ${activeTrap}
+          </div>
+
+          <!-- Worked Examples -->
+          <div class="space-y-3">
+            <h3 class="font-extrabold text-base">✍️ أمثلة محلولة بالخطوات</h3>
+            ${activeExamples.map(ex => `
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 text-xs sm:text-sm">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-2">${ex.title}</div>
+                ${ex.body}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Cheat Sheet -->
+          <div class="rounded-2xl bg-gradient-to-l from-indigo-50 to-violet-50 dark:from-indigo-950/40 dark:to-violet-950/30 border border-indigo-200 dark:border-indigo-800/60 p-4">
+            <h3 class="font-extrabold text-sm text-indigo-800 dark:text-indigo-300 mb-2">📌 ملخص قوانين ${ch.code} (Cheat Sheet)</h3>
+            ${ch.cheatSheet}
+          </div>
+        </div>
+
+        <!-- Chapter Check Quiz -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold">🧪 اختبار قياس الفهم — ${ch.code} (${chQs.length} أسئلة)</h3>
+          </div>
+          <div class="grid grid-cols-1 gap-4">
+            ${chQs.map(q => createQuestionCardHTML(q)).join('')}
+          </div>
+        </div>
+      `;
+      renderMath(container);
+    }
+
+    /* ================================================================
+       9. RENDER MEGA QUESTION BANK
+       ================================================================ */
+    function getFilteredBankQuestions() {
+      const f = state.bankFilters;
+      let list = QUESTIONS.slice();
+      if (f.source !== 'all') list = list.filter(q => q.source === f.source);
+      if (f.chapter !== 'all') list = list.filter(q => String(q.ch) === f.chapter);
+      if (f.type !== 'all') list = list.filter(q => q.type === f.type);
+      if (f.diff !== 'all') list = list.filter(q => q.diff === f.diff);
+      if (f.status === 'unsolved') list = list.filter(q => !state.progress[q.id]);
+      else if (f.status === 'correct') list = list.filter(q => state.progress[q.id]?.status === 'correct');
+      else if (f.status === 'wrong') list = list.filter(q => state.progress[q.id]?.status === 'wrong');
+      else if (f.status === 'flagged') list = list.filter(q => !!state.flags[q.id]);
+      if (f.search.trim()) {
+        const s = f.search.trim().toLowerCase();
+        list = list.filter(q => (q.q + ' ' + q.id).toLowerCase().includes(s));
+      }
+      if (state.shuffledOrder) {
+        const map = new Map(state.shuffledOrder.map((id, i) => [id, i]));
+        list.sort((a, b) => (map.get(a.id) ?? 9999) - (map.get(b.id) ?? 9999));
+      }
+      return list;
+    }
+
+    function renderBank() {
+      const container = document.getElementById('tab-bank');
+      const f = state.bankFilters;
+      const list = getFilteredBankQuestions();
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold">🗂️ بنك الأسئلة الشامل (${list.length} سؤال معروض)</h2>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-bank-shuffle" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold">🔀 خلط الأسئلة</button>
+              <button type="button" id="btn-bank-expand" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${state.expandAllSolutions ? 'إخفاء كل الحلول' : '👁️ عرض كل الحلول'}</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
+            <input id="f-search" type="text" value="${f.search.replace(/"/g, '&quot;')}" placeholder="🔍 بحث في الأسئلة أو ID..." class="sm:col-span-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="f-source" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="all" ${f.source==='all'?'selected':''}>كل المصادر</option>
+              <option value="assignment" ${f.source==='assignment'?'selected':''}>الأسايمنت (28)</option>
+              <option value="textbook" ${f.source==='textbook'?'selected':''}>الكتاب</option>
+              <option value="exams" ${f.source==='exams'?'selected':''}>الميدات والفاينل</option>
+              <option value="extra" ${f.source==='extra'?'selected':''}>إضافي</option>
+              <option value="chapter" ${f.source==='chapter'?'selected':''}>فهم الشباتر</option>
+            </select>
+            <select id="f-chapter" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="all" ${f.chapter==='all'?'selected':''}>كل الشباتر</option>
+              ${CHAPTERS.map(c => `<option value="${c.id}" ${f.chapter===String(c.id)?'selected':''}>${c.code}</option>`).join('')}
+            </select>
+            <select id="f-diff" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="all" ${f.diff==='all'?'selected':''}>كل الصعوبات</option>
+              <option value="سهل" ${f.diff==='سهل'?'selected':''}>سهل</option>
+              <option value="متوسط" ${f.diff==='متوسط'?'selected':''}>متوسط</option>
+              <option value="صعب" ${f.diff==='صعب'?'selected':''}>صعب</option>
+              <option value="صعب أوي" ${f.diff==='صعب أوي'?'selected':''}>صعب أوي</option>
+            </select>
+            <select id="f-status" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="all" ${f.status==='all'?'selected':''}>كل الحالات</option>
+              <option value="unsolved" ${f.status==='unsolved'?'selected':''}>لسه ماتحلش</option>
+              <option value="correct" ${f.status==='correct'?'selected':''}>صح ✅</option>
+              <option value="wrong" ${f.status==='wrong'?'selected':''}>غلط ❌</option>
+              <option value="flagged" ${f.status==='flagged'?'selected':''}>متعلم ⭐</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4">
+          ${list.length ? list.map(q => createQuestionCardHTML(q, { expandAll: state.expandAllSolutions })).join('') : '<div class="text-center py-12 text-slate-500 font-bold">مفيش أسئلة مطابقة للفلتر ده.</div>'}
+        </div>
+      `;
+
+      // Bind filter listeners
+      const bind = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(id === 'f-search' ? 'input' : 'change', e => {
+          state.bankFilters[key] = e.target.value;
+          renderBank();
+        });
+      };
+      bind('f-search', 'search');
+      bind('f-source', 'source');
+      bind('f-chapter', 'chapter');
+      bind('f-diff', 'diff');
+      bind('f-status', 'status');
+
+      document.getElementById('btn-bank-shuffle')?.addEventListener('click', () => {
+        state.shuffledOrder = QUESTIONS.map(q => q.id).sort(() => Math.random() - 0.5);
+        renderBank();
+        showToast('تم خلط ترتيب الأسئلة 🔀', 'info');
+      });
+      document.getElementById('btn-bank-expand')?.addEventListener('click', () => {
+        state.expandAllSolutions = !state.expandAllSolutions;
+        renderBank();
+      });
+
+      renderMath(container);
+    }
+
+    /* ================================================================
+       10. PREDICTED EXAMS & TIMER
+       ================================================================ */
+    let examTimer = { seconds: 7200, interval: null, running: false };
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById('exam-timer-display');
+      if (el) el.textContent = formatTime(examTimer.seconds);
+    }
+
+    function renderExams() {
+      const container = document.getElementById('tab-exams');
+      const examKey = state.activeExam;
+      const qs = QUESTIONS.filter(q => q.source === examKey);
+      const totalMarks = qs.reduce((acc, q) => acc + (q.marks || 0), 0);
+
+      const meta = {
+        exam1: { name: 'الامتحان المتوقع 1 — متوسط', desc: 'مستوى ميدتيرم/فاينل مباشر وملم بالأساسيات.' },
+        exam2: { name: 'الامتحان المتوقع 2 — صعب', desc: 'مستوى فاينل FCDS القوي بأفكار مركبة.' },
+        exam3: { name: 'الامتحان المتوقع 3 — Boss Level 🔥', desc: 'مستوى التحدي النهائي لإتقان المادة بنسبة 100%.' }
+      };
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            ${['exam1','exam2','exam3'].map((k, i) => `
+              <button type="button" onclick="state.activeExam='${k}'; renderExams();"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${examKey===k ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">
+                امتحان ${i+1} (${i===0?'متوسط':i===1?'صعب':'صعب أوي'})
+              </button>
+            `).join('')}
+          </div>
+          <!-- Timer -->
+          <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm">
+            <span class="font-mono font-bold text-sm text-indigo-600 dark:text-indigo-400" id="exam-timer-display">${formatTime(examTimer.seconds)}</span>
+            <button type="button" id="btn-timer-toggle" class="px-2 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${examTimer.running ? 'إيقاف' : 'ابدأ'}</button>
+            <button type="button" id="btn-timer-reset" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">↺</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-lg">${meta[examKey].name}</h2>
+            <p class="text-xs text-slate-500">${meta[examKey].desc} • إجمالي الدرجات: <strong>${totalMarks} درجة</strong></p>
+          </div>
+          <button type="button" id="btn-exam-report" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow">📋 تسليم وعرض التقرير النهائي</button>
+        </div>
+
+        <div id="exam-report-box" class="hidden"></div>
+
+        <!-- Question Navigator -->
+        <div class="flex flex-wrap gap-1.5">
+          ${qs.map((q, idx) => {
+            const p = state.progress[q.id];
+            const cls = p ? (p.status==='correct' ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            return `<a href="#card-${q.id}" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${cls}">${idx+1}</a>`;
+          }).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          ${qs.map(q => createQuestionCardHTML(q)).join('')}
+        </div>
+      `;
+
+      document.getElementById('btn-timer-toggle')?.addEventListener('click', () => {
+        if (examTimer.running) {
+          clearInterval(examTimer.interval);
+          examTimer.running = false;
+        } else {
+          examTimer.running = true;
+          examTimer.interval = setInterval(() => {
+            if (examTimer.seconds > 0) {
+              examTimer.seconds--;
+              updateTimerUI();
+            } else {
+              clearInterval(examTimer.interval);
+              examTimer.running = false;
+              showToast('انتهى وقت الامتحان! ⏰', 'warn');
+            }
+          }, 1000);
+        }
+        renderExams();
+      });
+
+      document.getElementById('btn-timer-reset')?.addEventListener('click', () => {
+        clearInterval(examTimer.interval);
+        examTimer.running = false;
+        examTimer.seconds = 7200;
+        updateTimerUI();
+        renderExams();
+      });
+
+      document.getElementById('btn-exam-report')?.addEventListener('click', () => {
+        let earned = 0;
+        qs.forEach(q => {
+          if (state.progress[q.id]?.status === 'correct') earned += (q.marks || 0);
+        });
+        const pct = totalMarks ? Math.round((earned / totalMarks) * 100) : 0;
+        const grade = pct >= 90 ? 'A+ (ممتاز!)' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : pct >= 50 ? 'D' : 'محتاج مراجعة أكتر';
+        const box = document.getElementById('exam-report-box');
+        box.className = 'rounded-2xl bg-gradient-to-l from-indigo-600 to-violet-700 text-white p-5 shadow-lg fade-in';
+        box.innerHTML = `
+          <h3 class="text-lg font-extrabold">🎉 تقرير ${meta[examKey].name}</h3>
+          <div class="grid grid-cols-3 gap-3 mt-3 text-center">
+            <div class="bg-white/15 rounded-xl p-3"><div class="text-2xl font-extrabold">${earned}/${totalMarks}</div><div class="text-xs opacity-90">الدرجة</div></div>
+            <div class="bg-white/15 rounded-xl p-3"><div class="text-2xl font-extrabold">${pct}%</div><div class="text-xs opacity-90">النسبة</div></div>
+            <div class="bg-white/15 rounded-xl p-3"><div class="text-lg font-extrabold">${grade}</div><div class="text-xs opacity-90">التقدير</div></div>
+          </div>
+        `;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      renderMath(container);
+    }
+
+    /* ================================================================
+       11. MISTAKES & FLAGGED VIEW
+       ================================================================ */
+    function renderMistakes() {
+      const container = document.getElementById('tab-mistakes');
+      const list = QUESTIONS.filter(q => state.progress[q.id]?.status === 'wrong' || state.flags[q.id]);
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold">⭐ غلطاتي والأسئلة المميزة للمراجعة (${list.length})</h2>
+            <p class="text-xs text-slate-500">هنا كل سؤال حليته غلط أو علّمته بنجمة عبر كل الشباتر والبنك والامتحانات.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4">
+          ${list.length ? list.map(q => createQuestionCardHTML(q)).join('') : '<div class="text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 font-bold">عاش! مفيش غلطات أو أسئلة مميزة حالياً 🎉</div>'}
+        </div>
+      `;
+      renderMath(container);
+    }
+
+    /* ================================================================
+       12. TAB SWITCHING & GLOBAL EVENT DELEGATION
+       ================================================================ */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      else if (tab === 'chapters') renderChapters();
+      else if (tab === 'bank') renderBank();
+      else if (tab === 'exams') renderExams();
+      else if (tab === 'mistakes') renderMistakes();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshCurrentView() {
+      updateTopStats();
+      if (state.activeTab === 'dashboard') renderDashboard();
+      else if (state.activeTab === 'chapters') renderChapters();
+      else if (state.activeTab === 'bank') renderBank();
+      else if (state.activeTab === 'exams') renderExams();
+      else if (state.activeTab === 'mistakes') renderMistakes();
+    }
+
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('.nav-tab');
+      if (tabBtn) {
+        switchTab(tabBtn.dataset.tab);
+        return;
+      }
+
+      const actEl = e.target.closest('[data-action]');
+      if (!actEl) return;
+      const action = actEl.dataset.action;
+      const qid = actEl.dataset.qid;
+      const q = QUESTIONS.find(x => x.id === qid);
+
+      if (action === 'answer-mcq' && q) {
+        const idx = Number(actEl.dataset.idx);
+        const isCorrect = idx === q.ans;
+        state.progress[qid] = { status: isCorrect ? 'correct' : 'wrong', chosen: idx };
+        saveState();
+        showToast(isCorrect ? 'إجابة صحيحة! عاش ✅' : 'إجابة غلط — راجع الشرح تحت ❌', isCorrect ? 'success' : 'error');
+        refreshCurrentView();
+      } else if (action === 'retry') {
+        delete state.progress[qid];
+        saveState();
+        refreshCurrentView();
+      } else if (action === 'self-grade') {
+        const st = actEl.dataset.status;
+        state.progress[qid] = { status: st };
+        saveState();
+        showToast(st === 'correct' ? 'تم تسجيل الحل كصح ✅' : 'تم تسجيله للمراجعة ❌', st === 'correct' ? 'success' : 'warn');
+        refreshCurrentView();
+      } else if (action === 'toggle-flag') {
+        if (state.flags[qid]) delete state.flags[qid];
+        else state.flags[qid] = true;
+        saveState();
+        updateTopStats();
+        showToast(state.flags[qid] ? 'تمت إضافته للمراجعة ⭐' : 'تمت إزالة النجمة', 'info');
+        refreshCurrentView();
+      } else if (action === 'toggle-hint') {
+        const el = document.querySelector(`[data-hint="${qid}"]`);
+        if (el) el.classList.toggle('hidden');
+      } else if (action === 'toggle-note') {
+        const el = document.querySelector(`[data-note-box="${qid}"]`);
+        if (el) el.classList.toggle('hidden');
+      } else if (action === 'toggle-sol') {
+        const el = document.querySelector(`[data-sol="${qid}"]`);
+        if (el) {
+          el.classList.toggle('hidden');
+          renderMath(el);
+        }
+      } else if (action === 'set-exp-mode') {
+        state.explanationMode = actEl.dataset.mode === 'brief' ? 'brief' : 'detailed';
+        saveState();
+        showToast(state.explanationMode === 'detailed' ? 'تم التبديل إلى الشرح المفصل 📖' : 'تم التبديل إلى الشرح المختصر ⚡', 'info');
+        renderChapters();
+      }
+    });
+
+    // Save scratchpad notes automatically
+    document.addEventListener('input', (e) => {
+      const noteId = e.target.getAttribute('data-note-input');
+      if (noteId) {
+        state.notes[noteId] = e.target.value;
+        saveState();
+      }
+    });
+
+    // Theme toggle
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      saveState();
+    });
+
+    // Reset modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      state.progress = {};
+      state.flags = {};
+      state.notes = {};
+      saveState();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      showToast('تم تصفير كل التقدم بنجاح', 'info');
+      refreshCurrentView();
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateTopStats();
+      switchTab('dashboard');
+      // Re-render math after KaTeX deferred scripts finish loading
+      setTimeout(() => { renderMath(document.body); }, 600);
+    });
+  </script>
+</body>
+</html>
