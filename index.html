@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -109,7 +109,7 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    button, input, select { font-family: inherit; color: inherit; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
     .mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
     .hidden { display: none !important; }
 
@@ -350,9 +350,8 @@
       color: var(--text-muted);
       pointer-events: none;
     }
-    .input, .select {
+    .input, .select, .textarea {
       width: 100%;
-      height: 40px;
       padding-inline: 0.85rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
@@ -362,8 +361,10 @@
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
+    .input, .select { height: 40px; }
+    .textarea { padding-block: 0.6rem; min-height: 76px; resize: vertical; line-height: 1.5; }
     .search-wrap .input { padding-inline-start: 2.35rem; }
-    .input:focus, .select:focus {
+    .input:focus, .select:focus, .textarea:focus {
       border-color: var(--primary);
       background: var(--bg-elev);
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
@@ -453,6 +454,7 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      font-size: 1.45rem;
     }
     .badge {
       display: inline-flex;
@@ -509,6 +511,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       opacity: 0.85;
+      text-align: left;
     }
     .card-actions {
       display: flex;
@@ -561,14 +564,24 @@
     .credit-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.4rem 1.2rem;
+      gap: 0.45rem;
+      padding: 0.42rem 1.25rem;
       border-radius: 999px;
       background: var(--bg-soft);
-      border: 1px solid rgba(79, 70, 229, 0.2);
-      font-size: 0.9rem;
+      border: 1px solid rgba(79, 70, 229, 0.22);
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--text);
+      direction: ltr;
+      letter-spacing: 0.01em;
+    }
+    .credit-badge .heart { color: #e11d48; }
+    .credit-badge .credit-name {
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
     }
     .footer-sub {
       margin: 0;
@@ -599,7 +612,7 @@
     }
 
     /* ============================================================
-       8. MODALS (ADMIN PANEL & DELETE CONFIRM)
+       8. MODALS (ADMIN PANEL, EDIT COURSE & DELETE CONFIRM)
        ============================================================ */
     .modal-backdrop {
       position: fixed;
@@ -676,6 +689,7 @@
     }
     @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
     .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field.full { grid-column: 1 / -1; }
     .field label { font-size: 0.77rem; font-weight: 800; color: var(--text-secondary); }
     .field small { font-size: 0.71rem; color: var(--text-muted); }
 
@@ -688,6 +702,49 @@
       color: var(--text-secondary);
       cursor: pointer;
     }
+
+    .icon-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .icon-choice {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-choice:hover { border-color: var(--primary); color: var(--primary); }
+    .icon-choice.active {
+      background: var(--bg-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+    }
+
+    .accent-picker {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .accent-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .accent-dot:hover { transform: scale(1.1); }
+    .accent-dot.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg-elev) inset; }
 
     .tabs {
       display: flex;
@@ -744,6 +801,7 @@
       font-weight: 700;
       word-break: break-all;
       flex: 1;
+      text-align: left;
     }
 
     .manage-list {
@@ -765,7 +823,7 @@
     .manage-info { min-width: 0; flex: 1; }
     .manage-info strong { display: block; font-size: 0.86rem; }
     .manage-info span { font-size: 0.72rem; color: var(--text-muted); word-break: break-all; }
-    .manage-actions { display: flex; gap: 0.4rem; }
+    .manage-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
     /* ============================================================
        9. TOAST NOTIFICATIONS
@@ -831,7 +889,7 @@
         </button>
 
         <button type="button" class="btn btn-icon" id="btn-theme" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع">
-          <span id="theme-icon">🌙</span>
+          <span id="theme-icon">☀️</span>
         </button>
       </div>
     </div>
@@ -919,7 +977,12 @@
   <!-- ================= FOOTER ================= -->
   <footer>
     <div class="container footer-inner">
-      <div class="credit-badge">عمل بواسطه ENG/ Mahmoud Ayman</div>
+      <div class="credit-badge">
+        <span>Crafted with</span>
+        <span class="heart" aria-hidden="true">♥</span>
+        <span>by</span>
+        <span class="credit-name">ENG/ Mahmoud Ayman</span>
+      </div>
       <p class="footer-sub">بوابة طلاب كلية الحاسبات وعلوم البيانات — جامعة الإسكندرية</p>
     </div>
 
@@ -938,7 +1001,7 @@
       <div class="modal-header">
         <div>
           <h3 id="admin-modal-title">لوحة تحكم المشرف — Admin Panel</h3>
-          <p>إدارة ورفع المواد الدراسية مباشرة عبر GitHub API</p>
+          <p>إدارة ورفع المواد الدراسية وتعديل الوصف والأيقونات مباشرة عبر GitHub API</p>
         </div>
         <button type="button" class="close-btn" id="btn-admin-close" aria-label="إغلاق">×</button>
       </div>
@@ -986,7 +1049,7 @@
         <div class="tabs">
           <div class="tab-group">
             <button type="button" class="tab-btn active" data-tab="upload">رفع مادة جديدة (أو تحديث)</button>
-            <button type="button" class="tab-btn" data-tab="manage">إدارة الملفات المرفوعة</button>
+            <button type="button" class="tab-btn" data-tab="manage">إدارة وتعديل المواد</button>
           </div>
           <button type="button" class="btn btn-sm btn-danger" id="btn-adm-logout">تسجيل الخروج</button>
         </div>
@@ -997,6 +1060,10 @@
             <div class="field">
               <label for="up-name">اسم المادة (English / Arabic) *</label>
               <input type="text" id="up-name" class="input" placeholder="مثال: Discrete Math أو هياكل بيانات" />
+            </div>
+            <div class="field">
+              <label for="up-code">كود المادة أو اسم الدكتور (اختياري)</label>
+              <input type="text" id="up-code" class="input" placeholder="مثال: 02-24-00101 أو د. أحمد..." />
             </div>
             <div class="field">
               <label for="up-year">السنة الدراسية *</label>
@@ -1012,7 +1079,7 @@
             </div>
             <div class="field">
               <label for="up-tag">وسم قصير اختياري</label>
-              <input type="text" id="up-tag" class="input" placeholder="شرح-تفصيلي / مراجعة-سريعة / امتحانات" />
+              <input type="text" id="up-tag" class="input" placeholder="شرح تفصيلي / مراجعة سريعة / امتحانات" />
             </div>
             <div class="field">
               <label for="up-folder">مجلد الرفع</label>
@@ -1021,12 +1088,25 @@
                 <option value="courses/">courses/</option>
               </select>
             </div>
+            <div class="field full">
+              <label for="up-desc">وصف المادة (يظهر تحت الكارت للطلاب)</label>
+              <textarea id="up-desc" class="textarea" placeholder="اكتب وصف المادة ومحتواها هنا..."></textarea>
+            </div>
+            <div class="field">
+              <label>الأيقونة</label>
+              <div class="icon-picker-row" id="up-icon-picker"></div>
+              <input type="text" id="up-emoji" class="input" placeholder="أو اكتب إيموجي مخصص مثل 🧠" style="margin-top:0.35rem;height:36px;" />
+            </div>
+            <div class="field">
+              <label>لون الكارت</label>
+              <div class="accent-picker" id="up-accent-picker"></div>
+            </div>
           </div>
 
           <div class="field">
             <label>معاينة اسم الملف الناتج:</label>
             <div class="output-box">
-              <span class="output-name mono" id="up-filename-preview">Course-Name__2026-2027__Term1.html</span>
+              <span class="output-name mono" dir="ltr" id="up-filename-preview">Course-Name__2026-2027__Term1.html</span>
               <button type="button" class="btn btn-sm" id="btn-copy-filename">نسخ الاسم</button>
             </div>
           </div>
@@ -1055,6 +1135,65 @@
         <div id="tab-manage" class="hidden">
           <div class="manage-list" id="manage-list"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EDIT COURSE METADATA MODAL ================= -->
+  <div class="modal-backdrop" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="edit-modal-title">تعديل بيانات المادة</h3>
+          <p class="mono" id="edit-path-label" style="direction:ltr;text-align:right;"></p>
+        </div>
+        <button type="button" class="close-btn" id="btn-edit-close" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="ed-name">اسم المادة *</label>
+          <input type="text" id="ed-name" class="input" />
+        </div>
+        <div class="field">
+          <label for="ed-code">كود المادة / اسم الدكتور</label>
+          <input type="text" id="ed-code" class="input" />
+        </div>
+        <div class="field">
+          <label for="ed-year">السنة الدراسية</label>
+          <input type="text" id="ed-year" class="input" />
+        </div>
+        <div class="field">
+          <label for="ed-term">الفصل الدراسي</label>
+          <input type="text" id="ed-term" class="input" placeholder="الترم الأول / الترم الثاني / الفصل الصيفي" />
+        </div>
+        <div class="field full">
+          <label for="ed-tag">الوسم (Badge)</label>
+          <input type="text" id="ed-tag" class="input" placeholder="شرح تفصيلي / مراجعة سريعة / امتحانات" />
+        </div>
+        <div class="field full">
+          <label for="ed-desc">وصف المادة</label>
+          <textarea id="ed-desc" class="textarea" placeholder="اكتب الوصف الذي يظهر للطلاب تحت الكارت..."></textarea>
+        </div>
+        <div class="field">
+          <label>الأيقونة</label>
+          <div class="icon-picker-row" id="ed-icon-picker"></div>
+          <input type="text" id="ed-emoji" class="input" placeholder="أو اكتب إيموجي مخصص مثل 🧠" style="margin-top:0.35rem;height:36px;" />
+        </div>
+        <div class="field">
+          <label>لون الكارت</label>
+          <div class="accent-picker" id="ed-accent-picker"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>معاينة البطاقة:</label>
+        <div id="ed-card-preview"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" class="btn btn-sm" id="btn-edit-cancel">إلغاء</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-edit-save">حفظ التعديلات على GitHub</button>
       </div>
     </div>
   </div>
@@ -1095,8 +1234,19 @@
         repoCfg: 'fcds_hub_repo_cfg_v2',
         token: 'fcds_hub_admin_token_v2'
       };
-      const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+      const META_FILE = 'courses-meta.json';
+      const CACHE_TTL_MS = 5 * 60 * 1000;
       const IGNORE_FILES = ['index.html', '404.html'];
+      const DEFAULT_DESC = 'ملف HTML تفاعلي جاهز للمذاكرة والحل مباشرة على الموبايل أو اللابتوب.';
+
+      const ACCENTS = [
+        { id: 'indigo', color: '#4f46e5' },
+        { id: 'teal',   color: '#0d9488' },
+        { id: 'cyan',   color: '#0284c7' },
+        { id: 'violet', color: '#7c3aed' },
+        { id: 'amber',  color: '#d97706' },
+        { id: 'rose',   color: '#e11d48' }
+      ];
 
       const STARTER_COURSES = [
         {
@@ -1110,6 +1260,7 @@
           tag: 'مراجعة سريعة',
           description: 'ملخصات تذكيرية وتركات وقوانين شابتر 1 إلى 7 + 28 سؤال أسايمنت + 3 امتحانات متوقعة (60 درجة). الشرح للمراجعة السريعة وليس تفصيلياً.',
           icon: 'matrix',
+          emoji: '',
           accent: 'indigo'
         },
         {
@@ -1123,6 +1274,7 @@
           tag: 'شرح تفصيلي',
           description: 'شرح تفصيلي ودقيق للـ 10 محاضرات للي مفتحش المادة + دليل +40 عالِم + Flashcards + 108 سؤال + 3 امتحانات متوقعة (60 درجة).',
           icon: 'brain',
+          emoji: '',
           accent: 'teal'
         }
       ];
@@ -1135,12 +1287,19 @@
         brain: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/></svg>',
         code: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
         database: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>',
-        book: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+        book: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        chart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+        cpu: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+        calc: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>'
       };
 
       const state = {
         courses: [],
+        metaMap: {}, // { [filePath]: { name, code, year, term, tag, description, icon, emoji, accent } }
+        metaSha: '',
         filters: { search: '', year: 'all', term: 'all', tag: 'all', sort: 'default' },
+        uploadUI: { icon: 'book', accent: 'indigo' },
+        editUI: { path: '', icon: 'book', accent: 'indigo' },
         admin: {
           authenticated: false,
           owner: '',
@@ -1208,7 +1367,6 @@
           .join('/');
       }
 
-      /* Safe share URL builder using ONLY string concatenation */
       function buildShareUrl(relPath) {
         const encoded = encodePath(relPath);
         if (isSandboxedPreview()) return './' + encoded;
@@ -1259,7 +1417,6 @@
         }
       }
 
-      /* UTF-8 safe Base64 encoder for GitHub Contents API */
       function utf8ToBase64(text) {
         const bytes = new TextEncoder().encode(String(text || ''));
         let binary = '';
@@ -1271,8 +1428,23 @@
         return btoa(binary);
       }
 
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function renderCourseIcon(c) {
+        if (c.emoji && String(c.emoji).trim()) {
+          return '<span>' + escapeHtml(String(c.emoji).trim()) + '</span>';
+        }
+        return ICONS[c.icon] || ICONS.book;
+      }
+
       /* ============================================================
-         3. THEME TOGGLE
+         3. THEME TOGGLE (DEFAULT: DARK)
          ============================================================ */
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
@@ -1282,17 +1454,46 @@
       }
 
       function initTheme() {
-        let saved = safeStorageGet(STORAGE_KEYS.theme);
-        if (!saved) {
-          try {
-            saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          } catch (e) { saved = 'light'; }
-        }
-        applyTheme(saved);
+        const saved = safeStorageGet(STORAGE_KEYS.theme);
+        applyTheme(saved || 'dark');
       }
 
       /* ============================================================
-         4. FILENAME PARSER (`__` CONVENTION)
+         4. ICON & ACCENT PICKERS
+         ============================================================ */
+      function buildPickers(iconContainerId, accentContainerId, currentIcon, currentAccent, onIconChange, onAccentChange) {
+        const iconBox = document.getElementById(iconContainerId);
+        const accBox = document.getElementById(accentContainerId);
+        if (iconBox) {
+          iconBox.innerHTML = Object.keys(ICONS).map(key =>
+            '<button type="button" class="icon-choice' + (key === currentIcon ? ' active' : '') + '" data-icon-val="' + key + '" title="' + key + '">' +
+              ICONS[key] +
+            '</button>'
+          ).join('');
+          iconBox.onclick = function (e) {
+            const btn = e.target.closest('[data-icon-val]');
+            if (!btn) return;
+            const val = btn.getAttribute('data-icon-val');
+            iconBox.querySelectorAll('.icon-choice').forEach(b => b.classList.toggle('active', b === btn));
+            onIconChange(val);
+          };
+        }
+        if (accBox) {
+          accBox.innerHTML = ACCENTS.map(a =>
+            '<button type="button" class="accent-dot' + (a.id === currentAccent ? ' active' : '') + '" data-accent-val="' + a.id + '" style="background:' + a.color + ';" title="' + a.id + '" aria-label="' + a.id + '"></button>'
+          ).join('');
+          accBox.onclick = function (e) {
+            const btn = e.target.closest('[data-accent-val]');
+            if (!btn) return;
+            const val = btn.getAttribute('data-accent-val');
+            accBox.querySelectorAll('.accent-dot').forEach(b => b.classList.toggle('active', b === btn));
+            onAccentChange(val);
+          };
+        }
+      }
+
+      /* ============================================================
+         5. FILENAME PARSER + `courses-meta.json` OVERRIDES
          ============================================================ */
       function prettifyTokens(str) {
         return String(str || '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1318,17 +1519,32 @@
         return { icon: 'book', accent: palette[h] };
       }
 
+      function applyMetaOverride(courseObj) {
+        const meta = state.metaMap[courseObj.path] || state.metaMap[courseObj.fileName];
+        if (!meta || typeof meta !== 'object') return courseObj;
+        const merged = Object.assign({}, courseObj);
+        if (meta.name) merged.name = meta.name;
+        if (meta.code !== undefined) merged.code = meta.code;
+        if (meta.year) merged.year = meta.year;
+        if (meta.term) merged.term = meta.term;
+        if (meta.tag !== undefined) merged.tag = meta.tag;
+        if (meta.description !== undefined) merged.description = meta.description;
+        if (meta.icon) merged.icon = meta.icon;
+        if (meta.emoji !== undefined) merged.emoji = meta.emoji;
+        if (meta.accent) merged.accent = meta.accent;
+        return merged;
+      }
+
       function parseCourseItem(item) {
         const rawPath = typeof item === 'string' ? item : (item.path || item.name || '');
         const fileName = rawPath.split('/').pop();
         const lower = fileName.toLowerCase();
         const base = fileName.replace(/\.(html|htm)$/i, '');
 
+        let obj;
         if (!base.includes('__') && LEGACY_MAP[lower]) {
-          return Object.assign({}, LEGACY_MAP[lower], { path: rawPath, sha: item.sha || '' });
-        }
-
-        if (base.includes('__')) {
+          obj = Object.assign({}, LEGACY_MAP[lower], { path: rawPath, sha: item.sha || '' });
+        } else if (base.includes('__')) {
           const parts = base.split('__').map(p => p.trim());
           const name = prettifyTokens(parts[0]) || fileName;
           const year = prettifyTokens(parts[1]) || '2026-2027';
@@ -1336,7 +1552,7 @@
           const term = translateTerm(termRaw);
           const tag = parts[3] ? prettifyTokens(parts[3]) : 'مادة تفاعلية';
           const vis = pickVisuals(name);
-          return {
+          obj = {
             path: rawPath,
             fileName: fileName,
             sha: item.sha || '',
@@ -1346,32 +1562,35 @@
             term: term,
             termRaw: termRaw,
             tag: tag,
-            description: 'ملف HTML تفاعلي جاهز للمذاكرة والحل مباشرة على الموبايل أو اللابتوب.',
+            description: DEFAULT_DESC,
             icon: vis.icon,
+            emoji: '',
+            accent: vis.accent
+          };
+        } else {
+          const name = prettifyTokens(base) || fileName;
+          const vis = pickVisuals(name);
+          obj = {
+            path: rawPath,
+            fileName: fileName,
+            sha: item.sha || '',
+            name: name,
+            code: '',
+            year: 'مواد عامة',
+            term: 'غير محدد',
+            termRaw: '',
+            tag: 'أخرى',
+            description: DEFAULT_DESC,
+            icon: vis.icon,
+            emoji: '',
             accent: vis.accent
           };
         }
-
-        const name = prettifyTokens(base) || fileName;
-        const vis = pickVisuals(name);
-        return {
-          path: rawPath,
-          fileName: fileName,
-          sha: item.sha || '',
-          name: name,
-          code: '',
-          year: 'مواد عامة',
-          term: 'غير محدد',
-          termRaw: '',
-          tag: 'أخرى',
-          description: 'ملف HTML تفاعلي جاهز للمذاكرة والحل مباشرة على الموبايل أو اللابتوب.',
-          icon: vis.icon,
-          accent: vis.accent
-        };
+        return applyMetaOverride(obj);
       }
 
       /* ============================================================
-         5. GITHUB PAGES AUTO-DETECTION & 4-TIER DISCOVERY
+         6. GITHUB PAGES AUTO-DETECTION & `courses-meta.json` LOADER
          ============================================================ */
       function detectRepo() {
         const savedRaw = safeStorageGet(STORAGE_KEYS.repoCfg);
@@ -1408,19 +1627,72 @@
         if (lbl) lbl.textContent = label;
       }
 
+      async function loadMetaFile() {
+        if (isSandboxedPreview()) return;
+        try {
+          const res = await fetch('./' + META_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object' && !Array.isArray(data)) {
+              state.metaMap = data;
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function saveMetaToGitHub() {
+        const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(state.admin.owner) + '/' +
+          encodeURIComponent(state.admin.repo) + '/contents/' + encodePath(META_FILE);
+
+        let sha = state.metaSha || '';
+        const checkRes = await fetch(apiUrl, {
+          headers: {
+            'Authorization': 'Bearer ' + state.admin.token,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (checkRes.ok) {
+          const ex = await checkRes.json();
+          if (ex && ex.sha) sha = ex.sha;
+        }
+
+        const payload = {
+          message: 'Update ' + META_FILE + ' via FCDS Study Hub',
+          content: utf8ToBase64(JSON.stringify(state.metaMap, null, 2))
+        };
+        if (sha) payload.sha = sha;
+        if (state.admin.branch) payload.branch = state.admin.branch;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'Bearer ' + state.admin.token,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        const putData = await putRes.json();
+        if (putData && putData.content && putData.content.sha) {
+          state.metaSha = putData.content.sha;
+        }
+      }
+
       async function loadCourses(forceRefresh) {
         const refreshBtn = document.getElementById('btn-refresh');
         const refreshIcon = document.getElementById('refresh-icon');
         if (refreshBtn) refreshBtn.disabled = true;
         if (refreshIcon) refreshIcon.classList.add('spin');
 
-        // Immediately serve starter catalog in sandboxed previews (ZERO fetch calls!)
         if (isSandboxedPreview()) {
           state.courses = STARTER_COURSES.slice();
           setStatus('warn', 'وضع المعاينة');
           finishLoad();
           return;
         }
+
+        await loadMetaFile();
 
         // Tier 1: ./courses.json
         try {
@@ -1522,7 +1794,7 @@
       }
 
       /* ============================================================
-         6. RENDERING: KPIs, FILTERS, COURSE CARDS
+         7. RENDERING: KPIs, FILTERS, COURSE CARDS
          ============================================================ */
       function updateKPIs() {
         const years = new Set(state.courses.map(c => c.year));
@@ -1559,7 +1831,7 @@
           '<article class="course-card accent-' + escapeHtml(c.accent || 'indigo') + '">' +
             '<div class="card-body">' +
               '<div class="card-top">' +
-                '<div class="icon-box" aria-hidden="true">' + (ICONS[c.icon] || ICONS.book) + '</div>' +
+                '<div class="icon-box" aria-hidden="true">' + renderCourseIcon(c) + '</div>' +
                 (c.tag ? '<span class="badge">' + escapeHtml(c.tag) + '</span>' : '') +
               '</div>' +
               '<h3 class="card-title">' + escapeHtml(c.name) + '</h3>' +
@@ -1569,7 +1841,7 @@
                 '<span class="chip">🎓 ' + escapeHtml(c.term) + '</span>' +
               '</div>' +
               '<p class="card-desc">' + escapeHtml(c.description || '') + '</p>' +
-              '<div class="card-filename mono" title="' + escapeHtml(c.fileName) + '">' + escapeHtml(c.fileName) + '</div>' +
+              '<div class="card-filename mono" dir="ltr" title="' + escapeHtml(c.fileName) + '">' + escapeHtml(c.fileName) + '</div>' +
             '</div>' +
             (isPreview ? '' :
               '<div class="card-actions">' +
@@ -1592,7 +1864,7 @@
           if (state.filters.tag === 'مراجعة سريعة' && String(c.tag).indexOf('مراجع') === -1) return false;
           if (state.filters.tag === 'other' && (String(c.tag).indexOf('تفصيل') >= 0 || String(c.tag).indexOf('مراجع') >= 0)) return false;
           if (q) {
-            const hay = (c.name + ' ' + c.code + ' ' + c.tag + ' ' + c.fileName + ' ' + c.year + ' ' + c.term).toLowerCase();
+            const hay = (c.name + ' ' + c.code + ' ' + c.tag + ' ' + c.description + ' ' + c.fileName + ' ' + c.year + ' ' + c.term).toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
@@ -1633,7 +1905,7 @@
       }
 
       /* ============================================================
-         7. HIDDEN ADMIN PANEL (GITHUB PAT AUTH, UPLOAD & DELETE)
+         8. HIDDEN ADMIN PANEL (GITHUB PAT AUTH, UPLOAD, EDIT & DELETE)
          ============================================================ */
       function setAdminMsg(text, type) {
         const el = document.getElementById('admin-msg');
@@ -1659,6 +1931,14 @@
           document.getElementById('adm-remember').checked = true;
         }
 
+        buildPickers(
+          'up-icon-picker',
+          'up-accent-picker',
+          state.uploadUI.icon,
+          state.uploadUI.accent,
+          val => { state.uploadUI.icon = val; document.getElementById('up-emoji').value = ''; updateUploadPreview(); },
+          val => { state.uploadUI.accent = val; updateUploadPreview(); }
+        );
         updateUploadPreview();
         document.getElementById('admin-modal').classList.add('open');
       }
@@ -1709,12 +1989,24 @@
           state.admin.branch = branch || data.default_branch || '';
           state.admin.token = token;
 
+          // Load latest courses-meta.json via API for fresh SHA
+          try {
+            const mr = await fetch(url + '/contents/' + encodePath(META_FILE), {
+              headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+            });
+            if (mr.ok) {
+              const md = await mr.json();
+              state.metaSha = md.sha || '';
+              if (md.content) {
+                const parsed = JSON.parse(base64ToUtf8(md.content));
+                if (parsed && typeof parsed === 'object') state.metaMap = parsed;
+              }
+            }
+          } catch (e) {}
+
           safeStorageSet(STORAGE_KEYS.repoCfg, JSON.stringify({ owner: owner, repo: repo, branch: state.admin.branch }));
-          if (remember) {
-            safeStorageSet(STORAGE_KEYS.token, token);
-          } else {
-            safeStorageRemove(STORAGE_KEYS.token);
-          }
+          if (remember) safeStorageSet(STORAGE_KEYS.token, token);
+          else safeStorageRemove(STORAGE_KEYS.token);
 
           document.getElementById('admin-auth-view').classList.add('hidden');
           document.getElementById('admin-workspace').classList.remove('hidden');
@@ -1753,11 +2045,34 @@
         return { folder: folder, fileName: fileName, fullPath: folder + fileName };
       }
 
+      function getUploadPreviewCourse() {
+        const gen = getGeneratedPath();
+        const rawName = document.getElementById('up-name').value.trim();
+        const rawCode = document.getElementById('up-code').value.trim();
+        const rawYear = document.getElementById('up-year').value.trim();
+        const rawTerm = document.getElementById('up-term').value;
+        const rawTag = document.getElementById('up-tag').value.trim();
+        const rawDesc = document.getElementById('up-desc').value.trim();
+        const rawEmoji = document.getElementById('up-emoji').value.trim();
+        return {
+          path: gen.fullPath,
+          fileName: gen.fileName,
+          name: rawName || 'Course Name',
+          code: rawCode,
+          year: rawYear || '2026-2027',
+          term: translateTerm(rawTerm),
+          tag: rawTag || 'مادة تفاعلية',
+          description: rawDesc || DEFAULT_DESC,
+          icon: state.uploadUI.icon,
+          emoji: rawEmoji,
+          accent: state.uploadUI.accent
+        };
+      }
+
       function updateUploadPreview() {
         const gen = getGeneratedPath();
         document.getElementById('up-filename-preview').textContent = gen.fullPath;
-        const parsed = parseCourseItem({ path: gen.fullPath, name: gen.fileName });
-        document.getElementById('up-card-preview').innerHTML = buildCardHTML(parsed, true);
+        document.getElementById('up-card-preview').innerHTML = buildCardHTML(getUploadPreviewCourse(), true);
       }
 
       function handleSelectedFile(file) {
@@ -1783,15 +2098,15 @@
         }
 
         const gen = getGeneratedPath();
+        const previewObj = getUploadPreviewCourse();
         const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(state.admin.owner) + '/' +
           encodeURIComponent(state.admin.repo) + '/contents/' + encodePath(gen.fullPath);
 
         const btn = document.getElementById('btn-adm-publish');
         btn.disabled = true;
-        setAdminMsg('جاري رفع ونشر الملف على GitHub...', '');
+        setAdminMsg('جاري رفع ونشر الملف وحفظ البيانات على GitHub...', '');
 
         try {
-          // Check existing file SHA for clean overwrite
           let sha = '';
           const checkRes = await fetch(apiUrl, {
             headers: {
@@ -1829,8 +2144,22 @@
 
           const putData = await putRes.json();
           const newSha = putData && putData.content ? putData.content.sha : '';
-          const parsedNew = parseCourseItem({ path: gen.fullPath, name: gen.fileName, sha: newSha });
 
+          // Save custom metadata (description, icon, emoji, accent, code, tag, name)
+          state.metaMap[gen.fullPath] = {
+            name: previewObj.name,
+            code: previewObj.code,
+            year: previewObj.year,
+            term: previewObj.term,
+            tag: previewObj.tag,
+            description: previewObj.description,
+            icon: previewObj.icon,
+            emoji: previewObj.emoji,
+            accent: previewObj.accent
+          };
+          await saveMetaToGitHub();
+
+          const parsedNew = parseCourseItem({ path: gen.fullPath, name: gen.fileName, sha: newSha });
           const idx = state.courses.findIndex(c => c.path === gen.fullPath);
           if (idx >= 0) state.courses[idx] = parsedNew;
           else state.courses.unshift(parsedNew);
@@ -1839,10 +2168,100 @@
           finishLoad();
           state.admin.selectedFileContent = null;
           document.getElementById('up-file-label').textContent = 'اسحب ملف الـ HTML هنا أو اضغط لاختيار ملف من جهازك';
-          setAdminMsg('تم رفع ونشر الملف بنجاح! سيظهر على GitHub Pages للجميع خلال 30–60 ثانية تقريباً. ✅', 'success');
+          setAdminMsg('تم رفع ونشر الملف وحفظ الوصف والأيقونة بنجاح! ✅', 'success');
           showToast('تم نشر المادة للجميع ✅', 'success');
         } catch (e) {
           setAdminMsg('حدث خطأ أثناء الاتصال بـ GitHub أثناء الرفع.', 'error');
+        }
+        btn.disabled = false;
+      }
+
+      /* ---------- Edit Course Modal ---------- */
+      function openEditModal(path) {
+        const c = state.courses.find(x => x.path === path);
+        if (!c) return;
+        state.editUI.path = c.path;
+        state.editUI.icon = c.icon || 'book';
+        state.editUI.accent = c.accent || 'indigo';
+
+        document.getElementById('edit-path-label').textContent = c.path;
+        document.getElementById('ed-name').value = c.name || '';
+        document.getElementById('ed-code').value = c.code || '';
+        document.getElementById('ed-year').value = c.year || '';
+        document.getElementById('ed-term').value = c.term || '';
+        document.getElementById('ed-tag').value = c.tag || '';
+        document.getElementById('ed-desc').value = c.description || '';
+        document.getElementById('ed-emoji').value = c.emoji || '';
+
+        buildPickers(
+          'ed-icon-picker',
+          'ed-accent-picker',
+          state.editUI.icon,
+          state.editUI.accent,
+          val => { state.editUI.icon = val; document.getElementById('ed-emoji').value = ''; updateEditPreview(); },
+          val => { state.editUI.accent = val; updateEditPreview(); }
+        );
+        updateEditPreview();
+        document.getElementById('edit-modal').classList.add('open');
+      }
+
+      function closeEditModal() {
+        document.getElementById('edit-modal').classList.remove('open');
+      }
+
+      function updateEditPreview() {
+        const path = state.editUI.path;
+        const fileName = path.split('/').pop();
+        const obj = {
+          path: path,
+          fileName: fileName,
+          name: document.getElementById('ed-name').value.trim() || fileName,
+          code: document.getElementById('ed-code').value.trim(),
+          year: document.getElementById('ed-year').value.trim() || '2026-2027',
+          term: document.getElementById('ed-term').value.trim() || 'الترم الأول',
+          tag: document.getElementById('ed-tag').value.trim(),
+          description: document.getElementById('ed-desc').value.trim(),
+          icon: state.editUI.icon,
+          emoji: document.getElementById('ed-emoji').value.trim(),
+          accent: state.editUI.accent
+        };
+        document.getElementById('ed-card-preview').innerHTML = buildCardHTML(obj, true);
+      }
+
+      async function saveEditedCourse() {
+        const path = state.editUI.path;
+        if (!state.admin.authenticated || !path) return;
+
+        const btn = document.getElementById('btn-edit-save');
+        btn.disabled = true;
+
+        const updated = {
+          name: document.getElementById('ed-name').value.trim() || path.split('/').pop(),
+          code: document.getElementById('ed-code').value.trim(),
+          year: document.getElementById('ed-year').value.trim() || '2026-2027',
+          term: document.getElementById('ed-term').value.trim() || 'الترم الأول',
+          tag: document.getElementById('ed-tag').value.trim(),
+          description: document.getElementById('ed-desc').value.trim(),
+          icon: state.editUI.icon,
+          emoji: document.getElementById('ed-emoji').value.trim(),
+          accent: state.editUI.accent
+        };
+
+        try {
+          state.metaMap[path] = updated;
+          await saveMetaToGitHub();
+
+          const idx = state.courses.findIndex(c => c.path === path);
+          if (idx >= 0) {
+            state.courses[idx] = Object.assign({}, state.courses[idx], updated);
+          }
+          safeStorageRemove(STORAGE_KEYS.cache);
+          finishLoad();
+          closeEditModal();
+          setAdminMsg('تم تعديل بيانات المادة وحفظها في courses-meta.json بنجاح ✅', 'success');
+          showToast('تم حفظ التعديلات ✅', 'success');
+        } catch (e) {
+          showToast('حدث خطأ أثناء حفظ التعديلات', 'error');
         }
         btn.disabled = false;
       }
@@ -1857,9 +2276,10 @@
           '<div class="manage-row">' +
             '<div class="manage-info">' +
               '<strong>' + escapeHtml(c.name) + '</strong>' +
-              '<span class="mono">' + escapeHtml(c.path) + '</span>' +
+              '<span class="mono" dir="ltr">' + escapeHtml(c.path) + '</span>' +
             '</div>' +
             '<div class="manage-actions">' +
+              '<button type="button" class="btn btn-sm btn-primary" data-edit-path="' + escapeHtml(c.path) + '">تعديل</button>' +
               '<a href="./' + escapeHtml(encodePath(c.path)) + '" target="_blank" rel="noopener" class="btn btn-sm">فتح</a>' +
               '<button type="button" class="btn btn-sm" data-copy-url="' + escapeHtml(buildShareUrl(c.path)) + '">نسخ</button>' +
               '<button type="button" class="btn btn-sm btn-danger" data-del-path="' + escapeHtml(c.path) + '" data-del-sha="' + escapeHtml(c.sha || '') + '">حذف</button>' +
@@ -1916,6 +2336,11 @@
             return;
           }
 
+          if (state.metaMap[path]) {
+            delete state.metaMap[path];
+            try { await saveMetaToGitHub(); } catch (e) {}
+          }
+
           state.courses = state.courses.filter(c => c.path !== path);
           safeStorageRemove(STORAGE_KEYS.cache);
           finishLoad();
@@ -1927,7 +2352,7 @@
       }
 
       /* ============================================================
-         8. EVENT LISTENERS & BOOT
+         9. EVENT LISTENERS & BOOT
          ============================================================ */
       document.getElementById('btn-theme').addEventListener('click', () => {
         applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
@@ -1966,6 +2391,11 @@
           copyText(copyBtn.getAttribute('data-copy-url'), 'تم نسخ رابط المادة ✅');
           return;
         }
+        const editBtn = e.target.closest('[data-edit-path]');
+        if (editBtn) {
+          openEditModal(editBtn.getAttribute('data-edit-path'));
+          return;
+        }
         const delBtn = e.target.closest('[data-del-path]');
         if (delBtn) {
           openConfirmDelete(delBtn.getAttribute('data-del-path'), delBtn.getAttribute('data-del-sha'));
@@ -1993,9 +2423,21 @@
         });
       });
 
-      ['up-name', 'up-year', 'up-term', 'up-tag', 'up-folder'].forEach(id => {
+      ['up-name', 'up-code', 'up-year', 'up-term', 'up-tag', 'up-folder', 'up-desc', 'up-emoji'].forEach(id => {
         document.getElementById(id).addEventListener('input', updateUploadPreview);
         document.getElementById(id).addEventListener('change', updateUploadPreview);
+      });
+
+      ['ed-name', 'ed-code', 'ed-year', 'ed-term', 'ed-tag', 'ed-desc', 'ed-emoji'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateEditPreview);
+        document.getElementById(id).addEventListener('change', updateEditPreview);
+      });
+
+      document.getElementById('btn-edit-close').addEventListener('click', closeEditModal);
+      document.getElementById('btn-edit-cancel').addEventListener('click', closeEditModal);
+      document.getElementById('btn-edit-save').addEventListener('click', saveEditedCourse);
+      document.getElementById('edit-modal').addEventListener('click', e => {
+        if (e.target.id === 'edit-modal') closeEditModal();
       });
 
       document.getElementById('btn-copy-filename').addEventListener('click', () => {
@@ -2026,6 +2468,7 @@
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
+          closeEditModal();
           closeConfirmDelete();
           closeAdminModal();
         }
