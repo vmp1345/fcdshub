@@ -1048,6 +1048,8 @@
           <div class="tab-group">
             <button type="button" class="tab-btn active" data-tab="upload">رفع مادة جديدة (أو تحديث)</button>
             <button type="button" class="tab-btn" data-tab="manage">إدارة وتعديل المواد</button>
+            <!-- [ANCHOR: ADMIN_TAB_STATS_BTN] -->
+            <button type="button" class="tab-btn" data-tab="stats">الإحصائيات</button>
           </div>
           <button type="button" class="btn btn-sm btn-danger" id="btn-adm-logout">تسجيل الخروج</button>
         </div>
@@ -1132,6 +1134,45 @@
         <!-- TAB 2: MANAGE -->
         <div id="tab-manage" class="hidden">
           <div class="manage-list" id="manage-list"></div>
+        </div>
+
+        <!-- [ANCHOR: ADMIN_TAB_STATS_PANEL] -->
+        <div id="tab-stats" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <div style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:800;font-size:0.86rem;">
+              <span class="status-dot warn" id="stats-live-dot"></span>
+              <span id="stats-live-label">Live: 0 متصل الآن</span>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-stats-refresh">تحديث الإحصائيات</button>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">
+            <div class="kpi-card">
+              <span class="kpi-label">آخر 24 ساعة</span>
+              <span class="kpi-value" id="stat-24h">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">آخر أسبوع</span>
+              <span class="kpi-value" id="stat-7d">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">آخر شهر</span>
+              <span class="kpi-value" id="stat-30d">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">الإجمالي (Total)</span>
+              <span class="kpi-value" id="stat-total">—</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="stats-endpoint-input">رابط مصدر الإحصائيات (JSON Endpoint اختياري)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input type="url" id="stats-endpoint-input" class="input mono" placeholder="https://your-worker.workers.dev/stats" style="flex:1;min-width:200px;" />
+              <button type="button" class="btn btn-sm btn-primary" id="btn-stats-save">حفظ</button>
+            </div>
+            <small>لو مفيش Endpoint، الكروت بتفضل «—» بدل ما تعرض أرقام وهمية.</small>
+          </div>
         </div>
       </div>
     </div>
@@ -2418,6 +2459,9 @@
           document.getElementById('tab-upload').classList.toggle('hidden', tab !== 'upload');
           document.getElementById('tab-manage').classList.toggle('hidden', tab !== 'manage');
           if (tab === 'manage') renderManageList();
+          // [ANCHOR: ADMIN_TAB_STATS_TOGGLE]
+          document.getElementById('tab-stats').classList.toggle('hidden', tab !== 'stats');
+          if (tab === 'stats') loadVisitorStats();
         });
       });
 
@@ -2472,13 +2516,7 @@
         }
       });
 
-      // Boot
-      initTheme();
-      loadCourses(false);
-      if (safeGetLocation().hash === '#admin') {
-        openAdminModal();
-      }
-    })();
-  </script>
-</body>
-</html>
+      // [ANCHOR: ADMIN_STATS_LOGIC]
+      const STATS_ENDPOINT_KEY = 'fcds_hub_stats_endpoint_v1';
+
+      function 
