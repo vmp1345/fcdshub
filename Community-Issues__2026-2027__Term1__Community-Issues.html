@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار القضايا المجتمعية التفاعلي (150 سؤال)</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tahoma', 'Arial', sans-serif;
+    }
+    /* Smooth transitions for interactive states */
+    .card-fade {
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-choice {
+      transition: all 0.15s ease;
+    }
+    .btn-choice:active {
+      transform: scale(0.98);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Sticky Top Header & Stats Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3">
+      <!-- Title & Theme Toggle -->
+      <div class="flex items-center justify-between gap-3 mb-2.5">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white truncate">
+            بنك أسئلة القضايا المجتمعية
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+            المجلس الأعلى للجامعات المصرية • 150 سؤال (صح / خطأ)
+          </p>
+        </div>
+        <button id="themeToggle" type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
+          aria-label="تبديل الوضع الليلي والنهاري">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText" class="hidden sm:inline">الوضع الداكن</span>
+        </button>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center mb-2">
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/80 px-2 py-1.5 border border-slate-200/80 dark:border-slate-700">
+          <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold">التقدم الكلي</div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+            <span id="statAnswered">0</span> / 150
+          </div>
+        </div>
+        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1.5 border border-emerald-200 dark:border-emerald-800/60">
+          <div class="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 font-semibold">إجابات صحيحة</div>
+          <div class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300" id="statCorrect">0</div>
+        </div>
+        <div class="rounded-xl bg-rose-50 dark:bg-rose-950/40 px-2 py-1.5 border border-rose-200 dark:border-rose-800/60">
+          <div class="text-[11px] sm:text-xs text-rose-700 dark:text-rose-400 font-semibold">إجابات خاطئة</div>
+          <div class="text-sm sm:text-base font-extrabold text-rose-700 dark:text-rose-300" id="statWrong">0</div>
+        </div>
+        <div class="rounded-xl bg-blue-50 dark:bg-blue-950/40 px-2 py-1.5 border border-blue-200 dark:border-blue-800/60">
+          <div class="text-[11px] sm:text-xs text-blue-700 dark:text-blue-400 font-semibold">النسبة المئوية</div>
+          <div class="text-sm sm:text-base font-extrabold text-blue-700 dark:text-blue-300"><span id="statPercent">0</span>%</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-l from-emerald-500 to-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-5 pb-16">
+
+    <!-- Toolbar & Filters -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 sm:p-5 mb-5 space-y-4">
+      
+      <!-- Chapter Tabs -->
+      <div class="flex flex-wrap gap-2" id="chapterTabs" role="tablist">
+        <button data-chapter="all" class="chapter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+          الكل (150)
+        </button>
+        <button data-chapter="1" class="chapter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+          الفصل الأول: الزيادة السكانية (50)
+        </button>
+        <button data-chapter="2" class="chapter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+          الفصل الثاني: حقوق الإنسان (50)
+        </button>
+        <button data-chapter="3" class="chapter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+          الفصل الثالث: الشفافية ومكافحة الفساد (50)
+        </button>
+      </div>
+
+      <!-- Search & Status Filter -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="relative">
+          <input id="searchInput" type="search" placeholder="ابحث في نص الأسئلة..."
+            class="w-full pl-3 pr-10 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+        </div>
+
+        <select id="statusFilter" aria-label="تصفية حسب حالة السؤال"
+          class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="all">حالة السؤال: جميع الأسئلة</option>
+          <option value="unanswered">لم يُجب عنها بعد</option>
+          <option value="wrong">إجاباتي الخاطئة فقط</option>
+          <option value="correct">إجاباتي الصحيحة فقط</option>
+        </select>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button id="shuffleBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors">
+          🔀 خلط الترتيب
+        </button>
+        <button id="toggleRevealBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors">
+          👁️ إظهار كل الإجابات
+        </button>
+        <button id="resetChapterBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+          ↺ إعادة الفصل المعروض
+        </button>
+        <button id="resetAllBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors">
+          🗑️ إعادة الكل
+        </button>
+        <span id="shownCount" class="mr-auto text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
+          عرض 150 سؤال
+        </span>
+      </div>
+
+      <!-- Inline Confirmation Banner (no alert/confirm) -->
+      <div id="confirmBanner" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p id="confirmMessage" class="text-sm font-bold text-rose-800 dark:text-rose-200"></p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="confirmYes" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+            نعم، إعادة الضبط
+          </button>
+          <button id="confirmNo" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 transition-colors">
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions List -->
+    <section id="questionsContainer" class="space-y-4"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div class="text-4xl mb-3">🔍</div>
+      <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1">لا توجد أسئلة مطابقة</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400">جرّب تغيير كلمات البحث أو الفلتر لعرض الأسئلة.</p>
+    </div>
+
+  </main>
+
+  <!-- Floating Back to Top -->
+  <button id="backToTop" type="button"
+    class="fixed bottom-5 left-5 z-20 hidden w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg flex items-center justify-center text-lg font-bold transition-all"
+    aria-label="العودة للأعلى">
+    ↑
+  </button>
+
+  <script>
+    // Full 150 Questions Dataset (exact text & official answer key)
+    const QUESTIONS = [
+      // === الفصل الأول: المشكلات المترتبة على الزيادة السكانية (50 سؤال) ===
+      { id: "c1-1", ch: 1, num: 1, text: "بلغ عدد سكان مصر 100 مليون نسمة تقريباً عام 2020.", ans: false, note: "مفتاح الإجابة الرسمي في الدليل: خطأ (ذكر جدول التقديرات ص25 نحو 104 مليون نسمة في 2020)." },
+      { id: "c1-2", ch: 1, num: 2, text: "من العادات الاجتماعية خاصة في الريف تفضيل المولود الذكر مما يدعو إلى تكرار الحمل والولادة على أمل ميلاد الذكر.", ans: true },
+      { id: "c1-3", ch: 1, num: 3, text: "مشكلة مصر السكانية وأغلب الدول النامية لها ثلاثة أبعاد: النمو السريع للسكان، سوء التوزيع الجغرافي للسكان، ثم انخفاض خصائص السكان التعليمية والصحية والعمرية والفقر.", ans: true },
+      { id: "c1-4", ch: 1, num: 4, text: "حصة مصر من مياه النيل سنوياً تبلغ 100 مليار متر مكعب.", ans: false, note: "التصحيح: حصة مصر الثابتة من المياه تبلغ 55.5 مليار متر مكعب." },
+      { id: "c1-5", ch: 1, num: 5, text: "الزواج المبكر والإنجاب المبكر للإناث خاصة في الريف لا يساعد على الزيادة السكانية.", ans: false, note: "التصحيح: الزواج المبكر يساعد على الزيادة السكانية لأنه يطيل فترة الحياة الإنجابية للمرأة." },
+      { id: "c1-6", ch: 1, num: 6, text: "الزيادة السكانية في مصر ترجع في الأساس إلى زيادة عدد المواليد وتناقص عدد الوفيات.", ans: true },
+      { id: "c1-7", ch: 1, num: 7, text: "من المتوقع أن يصل عدد سكان مصر إلى 140 مليون نسمة عام 2050.", ans: true },
+      { id: "c1-8", ch: 1, num: 8, text: "عدم الفهم الصحيح للدين يجعل البعض خاصة في الريف ينظر إلى تنظيم الأسرة بعين الريب والحرمانية.", ans: true },
+      { id: "c1-9", ch: 1, num: 9, text: "تحتل مصر المرتبة السادسة عشرة بين دول العالم من حيث عدد السكان.", ans: true },
+      { id: "c1-10", ch: 1, num: 10, text: "بينما توضح الدراسات أن الحد الأدنى لنصيب الفرد من المياه يجب ألا يقل عن 1000 متر مكعب إلا أن نصيب الفرد من المياه في مصر لا يزيد عن 600 متر مكعب مما يجعل مصر من دول الفقر المائي.", ans: true, note: "أشار الدليل ص20 أيضاً إلى وصول نصيب الفرد إلى 500 متر مكعب." },
+      { id: "c1-11", ch: 1, num: 11, text: "الزيادة السكانية = عدد المواليد + عدد الوفيات - المهاجرين.", ans: false, note: "التصحيح: الزيادة السكانية = عدد المواليد - عدد الوفيات + عدد المهاجرين." },
+      { id: "c1-12", ch: 1, num: 12, text: "تحتل مصر المرتبة الأولى عربياً من حيث عدد السكان.", ans: true },
+      { id: "c1-13", ch: 1, num: 13, text: "لمواجهة الزيادة السكانية وتداعياتها يجب أن تعمل الحكومة على محورين أساسيين في نفس الوقت: المحور الأول وضع سياسات واستراتيجيات سكانية للتحكم في النمو السكاني، والمحور الثاني وضع سياسات واستراتيجيات تنموية لاستيعاب ومقابلة احتياجات الزيادة السكانية المستمرة.", ans: true },
+      { id: "c1-14", ch: 1, num: 14, text: "تناول دستور مصر 2017 الزيادة السكانية حيث يطالب الحكومة بوضع خطط وبرامج سكانية تهدف إلى تحقيق التوازن بين معدلات النمو السكاني والموارد الاقتصادية المتاحة.", ans: true, note: "مفتاح الإجابة الرسمي: صح (ورد النص بالدستور في المادة 41 من دستور 2014)." },
+      { id: "c1-15", ch: 1, num: 15, text: "نسبة سكان المناطق الريفية تبلغ 70% من إجمالي سكان مصر.", ans: false, note: "التصحيح: وفقاً للدليل، الريف يمثل 57.8% والحضر 42.3%." },
+      { id: "c1-16", ch: 1, num: 16, text: "التعداد العام للسكان والذي تجريه الدولة كل 10 سنوات هو المصدر الأساسي للتعرف على عدد سكان الدولة.", ans: true },
+      { id: "c1-17", ch: 1, num: 17, text: "للجمعيات الأهلية والقطاع الخاص دور في الاستراتيجيات السكانية وتنفيذها.", ans: true },
+      { id: "c1-18", ch: 1, num: 18, text: "تعتبر محافظة الإسكندرية أكبر محافظة مصرية من حيث عدد السكان.", ans: false, note: "التصحيح: محافظة القاهرة هي أكبر محافظة مصرية من حيث عدد السكان." },
+      { id: "c1-19", ch: 1, num: 19, text: "بالرغم من أن مساحة مصر الكلية حوالي مليون كيلو متر مربع إلا أن المساحة المأهولة بالسكان لا تزيد عن 7% تقريباً.", ans: true, note: "ذكر الدليل ص18 نحو 8%." },
+      { id: "c1-20", ch: 1, num: 20, text: "سكان كل من محافظة القاهرة ومحافظة الجيزة ومحافظة القليوبية يمثلون 10% من سكان الجمهورية فقط البالغ حجمه 100 مليون نسمة.", ans: false, note: "التصحيح: سكان القاهرة الكبرى يمثلون نحو 25% تقريباً." },
+      { id: "c1-21", ch: 1, num: 21, text: "هناك فجوة غذائية تجعل مصر تستورد 80% من احتياجاتها الغذائية.", ans: true },
+      { id: "c1-22", ch: 1, num: 22, text: "مصر تعتبر واحدة من أكبر 3 دول استيراداً للقمح.", ans: true },
+      { id: "c1-23", ch: 1, num: 23, text: "الفقر أحد الأسباب الهامة لزيادة الطلب على الإنجاب حتى يستطيع الأبناء مساعدة العائلة عند الكبر في السن.", ans: true },
+      { id: "c1-24", ch: 1, num: 24, text: "البطالة لا تعتبر من تداعيات وآثار الزيادة السكانية.", ans: false, note: "التصحيح: البطالة من أبرز تداعيات وآثار الزيادة السكانية." },
+      { id: "c1-25", ch: 1, num: 25, text: "معدل المواليد هو عدد المواليد لكل 1000 من السكان.", ans: true },
+      { id: "c1-26", ch: 1, num: 26, text: "الأمية تعتبر أحد تداعيات الزيادة السكانية.", ans: true },
+      { id: "c1-27", ch: 1, num: 27, text: "مصر أكبر دولة أفريقية من حيث عدد السكان.", ans: false, note: "التصحيح: مصر ثالث أكبر دولة أفريقية بعد نيجيريا وإثيوبيا." },
+      { id: "c1-28", ch: 1, num: 28, text: "محدودية المياه تعني محدودية الأمن الغذائي.", ans: true },
+      { id: "c1-29", ch: 1, num: 29, text: "الزيادة الطبيعية للسكان هو الفرق بين عدد المواليد وعدد الوفيات لكل 1000 من السكان.", ans: true },
+      { id: "c1-30", ch: 1, num: 30, text: "التيار المتحفظ في المجتمع يشجع على زيادة الإنجاب.", ans: true },
+      { id: "c1-31", ch: 1, num: 31, text: "المشكلة السكانية في مصر أصبحت مشكلة أمن قومي.", ans: true },
+      { id: "c1-32", ch: 1, num: 32, text: "العادات والتقاليد في المجتمع ومنها النظرة إلى أن زيادة الإنجاب تعتبر صمام أمان للمرأة - خاصة في الريف - يجنبها خطر الطلاق أو الزواج بأخرى.", ans: true },
+      { id: "c1-33", ch: 1, num: 33, text: "توضح الدراسات والبحوث أنه لا يوجد ارتباط بين زيادة الإنجاب والأمية.", ans: false, note: "التصحيح: يوجد ارتباط وثيق بين زيادة الإنجاب وارتفاع الأمية." },
+      { id: "c1-34", ch: 1, num: 34, text: "نسبة الإناث في المجتمع أعلى من نسبة الذكور.", ans: false, note: "التصحيح: وفقاً للدليل، الذكور 51.6% والإناث 48.4%." },
+      { id: "c1-35", ch: 1, num: 35, text: "سكان مصر يزيدون بمقدار 2 مليون نسمة سنوياً.", ans: true },
+      { id: "c1-36", ch: 1, num: 36, text: "معدل وفيات الأطفال الرضع (أقل من سنة) لكل 1000 من السكان يعتبر مقياساً للحالة الصحية في المجتمع.", ans: true, warn: "تنبيه مسح ضوئي: سطور السؤال 36 و37 متداخلة في الـ PDF الأصلي، يُرجى مراجعة ص31." },
+      { id: "c1-37", ch: 1, num: 37, text: "نسبة الأطفال في المجتمع (أقل من 15 سنة) تمثل عبئاً على المجتمع من حجم السكان.", ans: true, warn: "تنبيه مسح ضوئي: النص غير مكتمل بسبب تداخل السطور في الـ PDF الأصلي، يُرجى مراجعة ص31." },
+      { id: "c1-38", ch: 1, num: 38, text: "ظاهرة أطفال الشوارع وتزايدها لا علاقة لها بالنمو السكاني.", ans: false, note: "التصحيح: هي من تداعيات النمو السكاني السريع." },
+      { id: "c1-39", ch: 1, num: 39, text: "[نص السؤال غير مقروء في نسخة الـ PDF المرفوعة — يُرجى مراجعة ص31 في الدليل]", ans: true, warn: "غير مقروء في الملف الأصلي، والإجابة المعتمدة بمفتاح الحل: صح." },
+      { id: "c1-40", ch: 1, num: 40, text: "الفقر والجوع والجهل والمرض من تداعيات الزيادة السكانية.", ans: true },
+      { id: "c1-41", ch: 1, num: 41, text: "[نص السؤال فارغ/غير مقروء في نسخة الـ PDF المرفوعة — يُرجى مراجعة ص31 في الدليل]", ans: false, warn: "غير مقروء في الملف الأصلي، والإجابة المعتمدة بمفتاح الحل: خطأ." },
+      { id: "c1-42", ch: 1, num: 42, text: "المشكلة السكانية تنشأ عندما تعجز الزيادة في معدلات التنمية الاقتصادية والاجتماعية عن اللحاق بمعدلات الزيادة السكانية.", ans: true },
+      { id: "c1-43", ch: 1, num: 43, text: "الدساتير المصرية تجاهلت المشكلة السكانية وخطورتها.", ans: true, warn: "تنبيه: مفتاح الإجابة الرسمي في الدليل يقول (صح)، ويُرجى التحقق من النسخة المطبوعة لوجود سقط محتمل لكلمة (لم) قبل (تجاهلت)." },
+      { id: "c1-44", ch: 1, num: 44, text: "للشباب دور هام في مواجهة مشكلة التزايد السكاني خاصة أنهم آباء وأمهات الغد.", ans: true },
+      { id: "c1-45", ch: 1, num: 45, text: "[نص السؤال فارغ/غير مقروء في نسخة الـ PDF المرفوعة — يُرجى مراجعة ص32 في الدليل]", ans: false, warn: "غير مقروء في الملف الأصلي، والإجابة المعتمدة بمفتاح الحل: خطأ." },
+      { id: "c1-46", ch: 1, num: 46, text: "ازدحام الشوارع والمرور في الشوارع يعتبر مظهراً من مظاهر الزيادة السكانية.", ans: true },
+      { id: "c1-47", ch: 1, num: 47, text: "البطالة وخاصة بطالة الشباب لا تعتبر من مظاهر ونتائج الزيادة السكانية.", ans: false, note: "التصحيح: البطالة وخاصة بطالة الشباب من أبرز مظاهر ونتائج الزيادة السكانية." },
+      { id: "c1-48", ch: 1, num: 48, text: "على الحكومة أن تعمل على زيادة الاستثمار في المشروعات القومية الكبيرة وذلك لزيادة فرص العمل أمام الشباب.", ans: true },
+      { id: "c1-49", ch: 1, num: 49, text: "لم يتأثر متوسط نصيب الفرد في الأرض الزراعية رغم الزيادة السكانية المتتالية.", ans: false, note: "التصحيح: تناقص نصيب الفرد حتى وصل إلى 0.1 فدان تقريباً." },
+      { id: "c1-50", ch: 1, num: 50, text: "سوء أو الخلل في التوزيع الجغرافي للسكان يعتبر البعد الأساسي للمشكلة السكانية في مصر.", ans: false, note: "التصحيح: المشكلة لها 3 أبعاد مترابطة أولها النمو السكاني السريع." },
+
+      // === الفصل الثاني: حقوق الإنسان (50 سؤال) ===
+      { id: "c2-1", ch: 2, num: 1, text: "لا يستطيع الإنسان أن يحيا حياة طبيعية وكريمة بدون حقوق تكفل له آدميته وتحقق له رغباته وحاجاته.", ans: true },
+      { id: "c2-2", ch: 2, num: 2, text: "حقوق الإنسان مقررة لكل شخص وغير ملازمة له.", ans: false, note: "التصحيح: حقوق الإنسان ملازمة لكل شخص لكونه إنساناً." },
+      { id: "c2-3", ch: 2, num: 3, text: "حقوق الإنسان هي: ضمانات قانونية عامة وعالمية تحمي كل إنسان دون تمييز بغض النظر عن جنسه، أو جنسيته، أو لغته أو دينه، أو أصله العرقي.", ans: true },
+      { id: "c2-4", ch: 2, num: 4, text: "لا تحظى حقوق الإنسان باهتمام المنظمات الدولية.", ans: false, note: "التصحيح: تحظى باهتمام العديد من المنظمات الدولية وعلى رأسها الأمم المتحدة." },
+      { id: "c2-5", ch: 2, num: 5, text: "حقوق الإنسان هي حقوق عالمية.", ans: true },
+      { id: "c2-6", ch: 2, num: 6, text: "حقوق الإنسان غير قابلة للتجزئة ومترابطة.", ans: true },
+      { id: "c2-7", ch: 2, num: 7, text: "يعتبر حق الشعوب في تقرير مصيرها من الحقوق الجماعية.", ans: true },
+      { id: "c2-8", ch: 2, num: 8, text: "حقوق الإنسان قابلة للتصرف فيها.", ans: false, note: "التصحيح: حقوق الإنسان غير قابلة للتصرف فيها." },
+      { id: "c2-9", ch: 2, num: 9, text: "لا يجوز تقييد حرية الشخص في حالة ارتكابه جريمة معاقب عليها.", ans: false, note: "التصحيح: يجوز تقييدها قانوناً في حالة ارتكاب جريمة معاقب عليها." },
+      { id: "c2-10", ch: 2, num: 10, text: "يعد الإعلان العالمي لحقوق الإنسان من أهم المواثيق الدولية التي تضمن وتحمي حقوق الإنسان وحرياته.", ans: true },
+      { id: "c2-11", ch: 2, num: 11, text: "توجد سبع اتفاقيات دولية أساسية لحقوق الإنسان.", ans: true },
+      { id: "c2-12", ch: 2, num: 12, text: "صدر العهد الدولي الخاص بالحقوق المدنية والسياسية عام 1999.", ans: false, note: "التصحيح: صدر في 16 ديسمبر عام 1966." },
+      { id: "c2-13", ch: 2, num: 13, text: "قرينة البراءة تقضي بأن الشخص بريء ما لم تثبت إدانته.", ans: true },
+      { id: "c2-14", ch: 2, num: 14, text: "صدر العهد الدولي الخاص بالحقوق الاقتصادية والاجتماعية والثقافية عام 1966.", ans: true },
+      { id: "c2-15", ch: 2, num: 15, text: "يجب القضاء على التمييز العنصري بكافة أشكاله وتعزيز التفاهم بين جميع الأجناس.", ans: true },
+      { id: "c2-16", ch: 2, num: 16, text: "تركز اتفاقية القضاء على أشكال التمييز ضد المرأة بشكل حصري على الحقوق الخاصة بالطفل.", ans: false, note: "التصحيح: تركز بشكل حصري على الحقوق الخاصة بالمرأة." },
+      { id: "c2-17", ch: 2, num: 17, text: "تنص اتفاقية القضاء على أشكال التمييز ضد المرأة على عدم التمييز على أساس الجنس.", ans: true },
+      { id: "c2-18", ch: 2, num: 18, text: "تعتبر حقوق المرأة جزءاً لا يتجزأ من حقوق الإنسان العالمية ولا ينفصل عنها.", ans: true },
+      { id: "c2-19", ch: 2, num: 19, text: "يجوز تعرض المتهم للتعذيب في حالة ارتكابه إحدى الجنايات بالغة الخطورة.", ans: false, note: "التصحيح: لا يجوز التعرض للتعذيب تحت أي ظرف." },
+      { id: "c2-20", ch: 2, num: 20, text: "تعتبر حقوق الطفل من أهم حقوق الإنسان في منظومة الأمم المتحدة.", ans: true },
+      { id: "c2-21", ch: 2, num: 21, text: "للطفل حق في الاسم قبل ولادته.", ans: false, note: "التصحيح: للطفل حق في الاسم منذ ولادته." },
+      { id: "c2-22", ch: 2, num: 22, text: "لا تتضمن اتفاقية حقوق الطفل حماية خاصة بأطفال الشوارع.", ans: false, note: "التصحيح: تتضمن حماية أطفال الشوارع والأطفال المعرضين للاستغلال." },
+      { id: "c2-23", ch: 2, num: 23, text: "تشجع الاتفاقية الدولية لحماية حقوق العمال المهاجرين الهجرة غير الشرعية.", ans: false, note: "التصحيح: تهدف إلى منع الهجرة غير الشرعية والاتجار بالعمال المهاجرين." },
+      { id: "c2-24", ch: 2, num: 24, text: "ينص الدستور المصري على احترام حقوق الإنسان وحرياته.", ans: true },
+      { id: "c2-25", ch: 2, num: 25, text: "تتضمن القوانين الوطنية نصوصاً تحمي حقوق الإنسان بمختلف أنواعها.", ans: true },
+      { id: "c2-26", ch: 2, num: 26, text: "تعتبر اللوائح من المصادر الوطنية لحقوق الإنسان.", ans: true },
+      { id: "c2-27", ch: 2, num: 27, text: "تثبت الحقوق المدنية والسياسية للإنسان منذ ولادته، وتظل ملازمة له حتى موته.", ans: true, note: "وفق مفتاح الإجابة الرسمي في الدليل (مع التمييز في الشرح ص48 بأن السياسية تثبت له بصفته مواطناً)." },
+      { id: "c2-28", ch: 2, num: 28, text: "يعتبر حق الانتخاب من الحقوق السياسية.", ans: true },
+      { id: "c2-29", ch: 2, num: 29, text: "تعتبر الحقوق المدنية والسياسية من الحقوق المالية.", ans: false, note: "التصحيح: هي من الحقوق غير المالية لأنها ترد على قيم معنوية." },
+      { id: "c2-30", ch: 2, num: 30, text: "يجوز التصرف في الحقوق المدنية والسياسية.", ans: false, note: "التصحيح: تخرج من دائرة التعامل ولا يجوز التصرف فيها." },
+      { id: "c2-31", ch: 2, num: 31, text: "حق الإنسان في الحياة هو من الحقوق الاقتصادية والاجتماعية والثقافية.", ans: false, note: "التصحيح: هو من الحقوق المدنية والسياسية." },
+      { id: "c2-32", ch: 2, num: 32, text: "حق الإنسان في الحياة هو حق طبيعي ثابت ملازم لكل إنسان.", ans: true },
+      { id: "c2-33", ch: 2, num: 33, text: "يجوز حرمان أي فرد من حياته بشكل تعسفي.", ans: false, note: "التصحيح: لا يجوز الحرمان من الحياة بشكل تعسفي." },
+      { id: "c2-34", ch: 2, num: 34, text: "يجوز تطبيق عقوبة الإعدام كجزاء على الجنايات بالغة الخطورة بدون حكم قضائي نهائي وبات.", ans: false, note: "التصحيح: لا يجوز إلا بموجب حكم قضائي نهائي وبات صادر من محكمة مختصة." },
+      { id: "c2-35", ch: 2, num: 35, text: "يجوز إجراء التجارب الطبية والعلمية على الفرد بدون رضاه الحر.", ans: false, note: "التصحيح: يُحظر إجراؤها بدون رضاه الحر والمستنير." },
+      { id: "c2-36", ch: 2, num: 36, text: "لا يجوز التمييز بين البشر بسبب الجنس أو اللون أو الدين أو اللغة.", ans: true },
+      { id: "c2-37", ch: 2, num: 37, text: "للإنسان الحق في التنقل والإقامة والهجرة من مكان إلى آخر دون أي قيود أو إجراءات.", ans: false, note: "التصحيح: مع مراعاة ما تفرضه الدولة من قيود لحماية المصلحة العامة والأمن القومي وفقاً للقانون." },
+      { id: "c2-38", ch: 2, num: 38, text: "للمنازل حرمة، فلا يجوز دخولها، ولا تفتيشها، ولا مراقبتها أو التنصت عليها إلا بأمر قضائي مسبب.", ans: true },
+      { id: "c2-39", ch: 2, num: 39, text: "لكل إنسان ممارسة شعائر ديانته السماوية، بما لا يتعارض مع مقتضيات النظام العام والآداب.", ans: true },
+      { id: "c2-40", ch: 2, num: 40, text: "لكل إنسان حرية في التعبير عن آرائه وأفكاره بشرط عدم المساس بالنظام العام والآداب وحقوق الغير.", ans: true },
+      { id: "c2-41", ch: 2, num: 41, text: "يشترط لتأسيس الجمعيات والأحزاب السياسية إبلاغ الجهات المختصة للحصول على ترخيص منها.", ans: true },
+      { id: "c2-42", ch: 2, num: 42, text: "لا تتطلب الحقوق الاقتصادية والاجتماعية والثقافية تدخلاً إيجابياً من الدولة.", ans: false, note: "التصحيح: تتطلب تدخلاً إيجابياً من الدولة وتُعد التزامات عليها." },
+      { id: "c2-43", ch: 2, num: 43, text: "لا يجوز فرض الحراسة على الملكية الخاصة إلا في الأحوال المبينة في القانون، وبحكم قضائي.", ans: true },
+      { id: "c2-44", ch: 2, num: 44, text: "يجيز القانون نزع الملكية الخاصة للمنفعة العامة إذا اقتضت ذلك المصلحة العامة.", ans: true },
+      { id: "c2-45", ch: 2, num: 45, text: "العمل حق، وواجب، وشرف تكفله الدولة.", ans: true },
+      { id: "c2-46", ch: 2, num: 46, text: "يجوز فصل العمال تعسفياً.", ans: false, note: "التصحيح: يُحظر فصل العمال تعسفياً." },
+      { id: "c2-47", ch: 2, num: 47, text: "للعامل الحق في التأمين الاجتماعي في حالات العجز عن العمل والشيخوخة والبطالة.", ans: true },
+      { id: "c2-48", ch: 2, num: 48, text: "لكل مواطن الحق في الرعاية الصحية المتكاملة وفقاً لمعايير الجودة.", ans: true },
+      { id: "c2-49", ch: 2, num: 49, text: "يعد الحق في التعليم من الحقوق الأساسية للإنسان.", ans: true },
+      { id: "c2-50", ch: 2, num: 50, text: "تحرص الدولة على إقامة المنشآت التعليمية وتوفير التعليم للمواطنين.", ans: true },
+
+      // === الفصل الثالث: الشفافية ومكافحة الفساد (50 سؤال) ===
+      { id: "c3-1", ch: 3, num: 1, text: "يعتبر الفساد ظاهرة عالمية تتضخم وتتشعب لتهدد استقرار المجتمعات وأمنها.", ans: true },
+      { id: "c3-2", ch: 3, num: 2, text: "يتعذر كشف الفساد ومكافحته والسيطرة عليه دون إطار قانوني متكامل.", ans: true },
+      { id: "c3-3", ch: 3, num: 3, text: "تواجه مكافحة الفساد تحديات لم تكن مطروحة من قبل.", ans: true },
+      { id: "c3-4", ch: 3, num: 4, text: "الشفافية هي أداة مهمة للحد من الفساد ومكافحته.", ans: true },
+      { id: "c3-5", ch: 3, num: 5, text: "لا ترتبط الشفافية ارتباطاً وثيقاً بحقوق الإنسان الأساسية.", ans: false, note: "التصحيح: ترتبط الشفافية ارتباطاً وثيقاً بحقوق الإنسان الأساسية." },
+      { id: "c3-6", ch: 3, num: 6, text: "يقصد بالشفافية: عدم الوضوح التام في اتخاذ القرارات.", ans: false, note: "التصحيح: يُقصد بالشفافية الوضوح التام في اتخاذ القرارات." },
+      { id: "c3-7", ch: 3, num: 7, text: "يجب تعزيز الشفافية بضمان تداول المعلومات المتعلقة بالفساد.", ans: true },
+      { id: "c3-8", ch: 3, num: 8, text: "لا يوجد فرق بين مفهومي الشفافية والنزاهة.", ans: false, note: "التصحيح: الشفافية تتعلق بنظم وإجراءات عملية، بينما النزاهة تتعلق بقيم أخلاقية ومعنوية." },
+      { id: "c3-9", ch: 3, num: 9, text: "وفقاً للمفهوم الواسع للفساد فإنه يقتصر فقط على العاملين بالدولة.", ans: false, note: "التصحيح: يشمل أيضاً الفساد في القطاع الخاص." },
+      { id: "c3-10", ch: 3, num: 10, text: "يقوم القطاع الخاص بدور مهم في إفساد القطاع الحكومي.", ans: true },
+      { id: "c3-11", ch: 3, num: 11, text: "يتمثل الفساد المالي في الانحرافات المالية ومخالفة القواعد والأحكام التي تنظم سير العمل الإداري والمالي في الدولة.", ans: true },
+      { id: "c3-12", ch: 3, num: 12, text: "جرم المشرع المصري أهم أفعال الفساد ضمن إطار الجرائم المضرة بالمصلحة العامة.", ans: true },
+      { id: "c3-13", ch: 3, num: 13, text: "تتطلب جريمة الرشوة وجود طرف واحد فقط هو المرتشي.", ans: false, note: "التصحيح: تتطلب طرفين أساسيين (المرتشي والراشي) وقد يدخل طرف ثالث وهو الوسيط." },
+      { id: "c3-14", ch: 3, num: 14, text: "اختلاس الأموال العامة هو عبث الموظف بما أؤتمن عليه من مال عام بحكم توليه الوظيفة العامة.", ans: true },
+      { id: "c3-15", ch: 3, num: 15, text: "يعاقب على جريمة اختلاس الأموال العامة بالحبس.", ans: false, note: "التصحيح: يعاقب عليها بالسجن المشدد." },
+      { id: "c3-16", ch: 3, num: 16, text: "لم تتضمن الاتفاقية الدولية لمكافحة الفساد أي نص بشأن اختلاس الأموال العامة.", ans: false, note: "التصحيح: نصت المادة 17 منها على تجريم اختلاس الأموال العامة." },
+      { id: "c3-17", ch: 3, num: 17, text: "تضمن جريمة غسل الأموال للجاني الاستمرار في الاستفادة من تلك الأموال دون الخوف من المساءلة القانونية.", ans: true },
+      { id: "c3-18", ch: 3, num: 18, text: "لا تهدف جريمة غسل الأموال إلى إخفاء المصدر غير المشروع والمحظور لهذه الأموال.", ans: false, note: "التصحيح: تهدف إلى إخفاء المصدر غير المشروع والمحظور للأموال." },
+      { id: "c3-19", ch: 3, num: 19, text: "الكسب غير المشروع هو صورة من صور الفساد المالي.", ans: true },
+      { id: "c3-20", ch: 3, num: 20, text: "لا يؤدي الكسب غير المشروع إلى زيادة ممتلكات الجاني بشكل لا يتناسب مع دخله.", ans: false, note: "التصحيح: يؤدي لزيادة ممتلكاته بشكل لا يتناسب مع دخله." },
+      { id: "c3-21", ch: 3, num: 21, text: "لم تنص الاتفاقية الدولية لمكافحة الفساد على ضرورة مكافحة الثراء غير المشروع.", ans: false, note: "التصحيح: نصت المادة 20 منها على ضرورة تجريمه ومكافحته." },
+      { id: "c3-22", ch: 3, num: 22, text: "يجب على الدول اتخاذ ما يلزم من تدابير تشريعية ودستورية لتجريم الإثراء غير المشروع.", ans: true },
+      { id: "c3-23", ch: 3, num: 23, text: "لا يرتبط الفساد الإداري بالوظائف العامة.", ans: false, note: "التصحيح: يرتبط الفساد الإداري بالوظائف العامة." },
+      { id: "c3-24", ch: 3, num: 24, text: "يستبدل الفساد الإداري الكفاءة بالمحسوبية.", ans: true },
+      { id: "c3-25", ch: 3, num: 25, text: "استغلال النفوذ الوظيفي هو استفادة الموظف من وظيفته العامة للحصول على امتيازات خاصة.", ans: true },
+      { id: "c3-26", ch: 3, num: 26, text: "لا تعتبر المحسوبية والمحاباة والواسطة من صور الفساد الإداري.", ans: false, note: "التصحيح: تعتبر من أبرز صور الفساد الإداري." },
+      { id: "c3-27", ch: 3, num: 27, text: "يكون الفساد سياسياً عندما تكون دوافعه وأهدافه سياسية.", ans: true },
+      { id: "c3-28", ch: 3, num: 28, text: "تتعدد الأجهزة الرقابية الخاصة بمكافحة الفساد في مصر.", ans: true },
+      { id: "c3-29", ch: 3, num: 29, text: "تتطلب مكافحة الفساد اتخاذ تدابير وقائية.", ans: true },
+      { id: "c3-30", ch: 3, num: 30, text: "التدابير الوقائية لمكافحة الفساد ليست ذات طابع إجرائي مؤقت.", ans: false, note: "التصحيح: هي ذات طابع إجرائي وقتي حتى يُفصل في الدعوى القضائية." },
+      { id: "c3-31", ch: 3, num: 31, text: "يكتنف إجراءات استرداد الأموال المتحصلة من الفساد من دول أجنبية بعض الصعوبات.", ans: true },
+      { id: "c3-32", ch: 3, num: 32, text: "وردت الإجراءات الوقائية بشأن الفساد على سبيل الحصر.", ans: false, note: "التصحيح: وردت على سبيل المثال لا الحصر." },
+      { id: "c3-33", ch: 3, num: 33, text: "يجب حماية المبلغين عن وقائع الفساد.", ans: true },
+      { id: "c3-34", ch: 3, num: 34, text: "لا يلزم حماية الخبراء والشهود في قضايا الفساد.", ans: false, note: "التصحيح: يجب حماية الخبراء والشهود والمضرورين." },
+      { id: "c3-35", ch: 3, num: 35, text: "لا يجوز التحفظ والحجز على العائدات الإجرامية للفساد.", ans: false, note: "التصحيح: يجوز التحفظ والحجز عليها." },
+      { id: "c3-36", ch: 3, num: 36, text: "يجب منع غسل الأموال الملوثة بالفساد.", ans: true },
+      { id: "c3-37", ch: 3, num: 37, text: "يتطلب التعويض عن أضرار الفساد وضع قواعد قانونية ملائمة.", ans: true },
+      { id: "c3-38", ch: 3, num: 38, text: "يعتبر التعويض من وسائل الحماية المدنية الموضوعية المهمة للمضرورين من أفعال الفساد.", ans: true },
+      { id: "c3-39", ch: 3, num: 39, text: "يحرص المشرع على حرمان المفسدين من جني ثمار فسادهم.", ans: true },
+      { id: "c3-40", ch: 3, num: 40, text: "لا يتعين على الدول التعاون لاسترداد الموجودات المتحصلة من الفساد.", ans: false, note: "التصحيح: يتعين على الدول التعاون لمنع تحويلها واستردادها." },
+      { id: "c3-41", ch: 3, num: 41, text: "يجوز مصادرة الموجودات المتحصلة من أفعال الفساد.", ans: true },
+      { id: "c3-42", ch: 3, num: 42, text: "يؤدي الفساد إلى بطلان العقود المشوبة به.", ans: true },
+      { id: "c3-43", ch: 3, num: 43, text: "للمحكمة أن تقضي ببطلان العقود الملوثة بالفساد من تلقاء نفسها.", ans: true },
+      { id: "c3-44", ch: 3, num: 44, text: "يؤدي الفساد إلى بطلان شروط التحكيم الموجودة بالعقد.", ans: true },
+      { id: "c3-45", ch: 3, num: 45, text: "وضعت منظمة الشفافية الدولية ميثاقاً للنزاهة.", ans: true },
+      { id: "c3-46", ch: 3, num: 46, text: "لا يلزم مكافحة الفساد عند إبرام العقود.", ans: false, note: "التصحيح: يلزم مكافحة الفساد في جميع مراحل التعاقد." },
+      { id: "c3-47", ch: 3, num: 47, text: "يجب تشديد الجزاء الجنائي والمدني وتنظيم المسئولية عن كافة صور الفساد الضار بالمجتمع.", ans: true },
+      { id: "c3-48", ch: 3, num: 48, text: "يجب تعزيز التعاون الدولي قضائياً وإجرائياً في مجال المسئولية المدنية عن الفساد.", ans: true },
+      { id: "c3-49", ch: 3, num: 49, text: "لا يلزم مكافحة الجرائم المعلوماتية بشأن الفساد.", ans: false, note: "التصحيح: يلزم مكافحة الفساد المعلوماتي عبر الإنترنت والأنظمة الإلكترونية." },
+      { id: "c3-50", ch: 3, num: 50, text: "يجب الأخذ بنظام المصادرة العينية للموجودات وعائدات الفساد.", ans: true }
+    ];
+
+    const CHAPTER_NAMES = {
+      1: "الفصل الأول",
+      2: "الفصل الثاني",
+      3: "الفصل الثالث"
+    };
+
+    const CHAPTER_BADGE_CLASSES = {
+      1: "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300",
+      2: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300",
+      3: "bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300"
+    };
+
+    const STORAGE_KEY = "qadaya_quiz_progress_v1";
+    const THEME_KEY = "qadaya_quiz_theme_v1";
+
+    // Application State
+    let state = {
+      answers: {}, // { [questionId]: true | false }
+      activeChapter: "all",
+      statusFilter: "all",
+      searchQuery: "",
+      revealAll: false,
+      order: QUESTIONS.map(q => q.id),
+      pendingResetAction: null
+    };
+
+    // Safe localStorage helpers
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.answers = parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors (private mode / iframe restrictions)
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.answers));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark") {
+          document.documentElement.classList.add("dark");
+        } else if (saved === "light") {
+          document.documentElement.classList.remove("dark");
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+      updateThemeButton();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      } catch (e) {}
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeText").textContent = isDark ? "الوضع الفاتح" : "الوضع الداكن";
+    }
+
+    // Update top statistics bar
+    function updateStats() {
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      for (const q of QUESTIONS) {
+        if (Object.prototype.hasOwnProperty.call(state.answers, q.id)) {
+          answered++;
+          if (state.answers[q.id] === q.ans) correct++;
+          else wrong++;
+        }
+      }
+
+      const percent = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      const progressPercent = Math.round((answered / QUESTIONS.length) * 100);
+
+      document.getElementById("statAnswered").textContent = answered;
+      document.getElementById("statCorrect").textContent = correct;
+      document.getElementById("statWrong").textContent = wrong;
+      document.getElementById("statPercent").textContent = percent;
+      document.getElementById("progressBar").style.width = `${progressPercent}%`;
+    }
+
+    // Update active tab styling
+    function updateTabsUI() {
+      document.querySelectorAll(".chapter-tab").forEach(btn => {
+        const ch = btn.getAttribute("data-chapter");
+        if (ch === state.activeChapter) {
+          btn.className = "chapter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-blue-600 text-white border-blue-600 shadow-sm";
+        } else {
+          btn.className = "chapter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700";
+        }
+      });
+    }
+
+    // Escape HTML to prevent any injection issues
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Filter and render questions
+    function getFilteredQuestions() {
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      const query = state.searchQuery.trim().toLowerCase();
+
+      return state.order
+        .map(id => qMap.get(id))
+        .filter(q => {
+          if (!q) return false;
+          if (state.activeChapter !== "all" && String(q.ch) !== state.activeChapter) {
+            return false;
+          }
+          const hasAns = Object.prototype.hasOwnProperty.call(state.answers, q.id);
+          if (state.statusFilter === "unanswered" && hasAns) return false;
+          if (state.statusFilter === "correct" && (!hasAns || state.answers[q.id] !== q.ans)) return false;
+          if (state.statusFilter === "wrong" && (!hasAns || state.answers[q.id] === q.ans)) return false;
+          if (query) {
+            const hay = `${q.text} ${q.note || ""} ${q.warn || ""} ${CHAPTER_NAMES[q.ch]} سؤال ${q.num}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      const emptyState = document.getElementById("emptyState");
+      const list = getFilteredQuestions();
+
+      document.getElementById("shownCount").textContent = `عرض ${list.length} سؤال`;
+
+      if (list.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      const htmlParts = list.map(q => {
+        const hasAns = Object.prototype.hasOwnProperty.call(state.answers, q.id);
+        const userAns = hasAns ? state.answers[q.id] : null;
+        const isCorrect = hasAns && userAns === q.ans;
+        const showFeedback = hasAns || state.revealAll;
+        const ansLabel = q.ans ? "صح" : "خطأ";
+
+        // Card border state
+        let cardBorder = "border-slate-200 dark:border-slate-800";
+        if (hasAns) {
+          cardBorder = isCorrect
+            ? "border-emerald-300 dark:border-emerald-700"
+            : "border-rose-300 dark:border-rose-700";
+        } else if (state.revealAll) {
+          cardBorder = "border-amber-300 dark:border-amber-700/70";
+        }
+
+        // True / False button classes
+        let trueBtnClass = "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/40 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:border-emerald-400";
+        let falseBtnClass = "bg-slate-50 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:border-rose-400";
+
+        if (hasAns) {
+          if (userAns === true && isCorrect) {
+            trueBtnClass = "bg-emerald-600 text-white border-emerald-600 shadow-sm";
+            falseBtnClass = "bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700 opacity-70";
+          } else if (userAns === true && !isCorrect) {
+            trueBtnClass = "bg-rose-600 text-white border-rose-600 shadow-sm";
+            falseBtnClass = "bg-emerald-600 text-white border-emerald-600 shadow-sm";
+          } else if (userAns === false && isCorrect) {
+            falseBtnClass = "bg-emerald-600 text-white border-emerald-600 shadow-sm";
+            trueBtnClass = "bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700 opacity-70";
+          } else if (userAns === false && !isCorrect) {
+            falseBtnClass = "bg-rose-600 text-white border-rose-600 shadow-sm";
+            trueBtnClass = "bg-emerald-600 text-white border-emerald-600 shadow-sm";
+          }
+        } else if (state.revealAll) {
+          if (q.ans === true) {
+            trueBtnClass = "bg-emerald-600 text-white border-emerald-600";
+          } else {
+            falseBtnClass = "bg-emerald-600 text-white border-emerald-600";
+          }
+        }
+
+        // Warning badge
+        const warnHtml = q.warn
+          ? `<div class="mt-2.5 inline-flex items-start gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
+              <span>⚠️</span><span>${escapeHtml(q.warn)}</span>
+            </div>`
+          : "";
+
+        // Feedback box
+        let feedbackHtml = "";
+        if (showFeedback) {
+          if (hasAns && isCorrect) {
+            feedbackHtml = `
+              <div class="mt-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 text-emerald-900 dark:text-emerald-200 text-sm">
+                <div class="font-extrabold">إجابة صحيحة! ✓</div>
+                ${q.note ? `<p class="mt-1 text-xs sm:text-sm font-medium opacity-95">${escapeHtml(q.note)}</p>` : ""}
+              </div>`;
+          } else if (hasAns && !isCorrect) {
+            feedbackHtml = `
+              <div class="mt-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3 text-rose-900 dark:text-rose-200 text-sm">
+                <div class="font-extrabold">إجابة خاطئة! ✕ — الإجابة الصحيحة هي: <span class="underline">${ansLabel}</span></div>
+                ${q.note ? `<p class="mt-1 text-xs sm:text-sm font-medium opacity-95">${escapeHtml(q.note)}</p>` : ""}
+              </div>`;
+          } else if (state.revealAll) {
+            feedbackHtml = `
+              <div class="mt-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3 text-amber-900 dark:text-amber-200 text-sm">
+                <div class="font-extrabold">الإجابة النموذجية: <span class="underline">${ansLabel}</span></div>
+                ${q.note ? `<p class="mt-1 text-xs sm:text-sm font-medium opacity-95">${escapeHtml(q.note)}</p>` : ""}
+              </div>`;
+          }
+        }
+
+        const retryBtnHtml = hasAns
+          ? `<button type="button" data-action="retry" data-id="${q.id}"
+              class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors">
+              ↺ إعادة المحاولة
+            </button>`
+          : "";
+
+        return `
+          <article class="card-fade bg-white dark:bg-slate-900 rounded-2xl border-2 ${cardBorder} shadow-sm p-4 sm:p-5" data-card-id="${q.id}">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${CHAPTER_BADGE_CLASSES[q.ch]}">
+                ${CHAPTER_NAMES[q.ch]} • سؤال ${q.num}
+              </span>
+              ${retryBtnHtml}
+            </div>
+
+            <p class="text-base sm:text-lg font-bold leading-relaxed text-slate-900 dark:text-slate-100">
+              ${escapeHtml(q.text)}
+            </p>
+
+            ${warnHtml}
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <button type="button" data-action="answer" data-id="${q.id}" data-val="true"
+                class="btn-choice py-3 px-4 rounded-xl border-2 font-extrabold text-base flex items-center justify-center gap-2 ${trueBtnClass}">
+                <span>صح</span><span>✓</span>
+              </button>
+              <button type="button" data-action="answer" data-id="${q.id}" data-val="false"
+                class="btn-choice py-3 px-4 rounded-xl border-2 font-extrabold text-base flex items-center justify-center gap-2 ${falseBtnClass}">
+                <span>خطأ</span><span>✕</span>
+              </button>
+            </div>
+
+            ${feedbackHtml}
+          </article>
+        `;
+      });
+
+      container.innerHTML = htmlParts.join("");
+    }
+
+    // Event Delegation for Question Cards
+    document.getElementById("questionsContainer").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const id = btn.getAttribute("data-id");
+
+      if (action === "answer") {
+        const val = btn.getAttribute("data-val") === "true";
+        state.answers[id] = val;
+        saveProgress();
+        updateStats();
+        renderQuestions();
+      } else if (action === "retry") {
+        delete state.answers[id];
+        saveProgress();
+        updateStats();
+        renderQuestions();
+      }
+    });
+
+    // Chapter tabs click
+    document.getElementById("chapterTabs").addEventListener("click", e => {
+      const tab = e.target.closest(".chapter-tab");
+      if (!tab) return;
+      state.activeChapter = tab.getAttribute("data-chapter");
+      updateTabsUI();
+      renderQuestions();
+    });
+
+    // Search & Status Filter
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderQuestions();
+    });
+
+    document.getElementById("statusFilter").addEventListener("change", e => {
+      state.statusFilter = e.target.value;
+      renderQuestions();
+    });
+
+    // Shuffle button (Fisher-Yates)
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      const arr = [...state.order];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.order = arr;
+      renderQuestions();
+    });
+
+    // Toggle Reveal All
+    document.getElementById("toggleRevealBtn").addEventListener("click", () => {
+      state.revealAll = !state.revealAll;
+      const btn = document.getElementById("toggleRevealBtn");
+      btn.textContent = state.revealAll ? "🙈 إخفاء الإجابات المكشوفة" : "👁️ إظهار كل الإجابات";
+      renderQuestions();
+    });
+
+    // Inline Confirmation Banner logic
+    const confirmBanner = document.getElementById("confirmBanner");
+    const confirmMessage = document.getElementById("confirmMessage");
+
+    document.getElementById("resetChapterBtn").addEventListener("click", () => {
+      if (state.activeChapter === "all") {
+        confirmMessage.textContent = "هل تريد إعادة ضبط إجابات جميع الفصول (150 سؤال)؟";
+        state.pendingResetAction = "all";
+      } else {
+        confirmMessage.textContent = `هل تريد إعادة ضبط إجابات ${CHAPTER_NAMES[state.activeChapter]} (50 سؤال)؟`;
+        state.pendingResetAction = "chapter";
+      }
+      confirmBanner.classList.remove("hidden");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      confirmMessage.textContent = "هل أنت متأكد من مسح كل الإجابات والبدء من جديد؟";
+      state.pendingResetAction = "all";
+      confirmBanner.classList.remove("hidden");
+    });
+
+    document.getElementById("confirmNo").addEventListener("click", () => {
+      state.pendingResetAction = null;
+      confirmBanner.classList.add("hidden");
+    });
+
+    document.getElementById("confirmYes").addEventListener("click", () => {
+      if (state.pendingResetAction === "all") {
+        state.answers = {};
+      } else if (state.pendingResetAction === "chapter") {
+        const chNum = Number(state.activeChapter);
+        for (const q of QUESTIONS) {
+          if (q.ch === chNum) {
+            delete state.answers[q.id];
+          }
+        }
+      }
+      state.pendingResetAction = null;
+      confirmBanner.classList.add("hidden");
+      saveProgress();
+      updateStats();
+      renderQuestions();
+    });
+
+    // Theme toggle
+    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+    // Back to top button
+    const backToTopBtn = document.getElementById("backToTop");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 400) {
+        backToTopBtn.classList.remove("hidden");
+      } else {
+        backToTopBtn.classList.add("hidden");
+      }
+    });
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Initialize
+    loadTheme();
+    loadProgress();
+    updateStats();
+    updateTabsUI();
+    renderQuestions();
+  </script>
+</body>
+</html>
