@@ -11,7 +11,7 @@
     "linkUrl": "https://vmp1345.github.io/fcdshub/critical_thinking_hub.html",
     "pinned": true,
     "sticky": false,
-    "allowDismiss": true,
+    "allowDismiss": false,
     "showCountdown": false,
     "createdAt": 1798306954531,
     "expiresAt": 1798393354531
